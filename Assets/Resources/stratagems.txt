@@ -1,0 +1,113 @@
+# Category|Name|Code (U D L R). Icon = Resources/Icons/<slug of name>.svg (optional).
+# Codes taken from https://hellstrat.com/helldivers-2-stratagem-list
+Mission|Resupply|DDUR
+Mission|Reinforce|UDRLU
+Mission|Eagle Rearm|UULUR
+Mission|SOS Beacon|UDRU
+Mission|Hell Bomb|DULDURDU
+Mission|SSSD Delivery|DDDDDUU
+Mission|Seismic Probe|UULRDD
+Mission|Upload Data|LRUUU
+Mission|SEAF Artillery|RUUD
+Mission|Super Earth Flag|DUDU
+Mission|Orbital Illumination Flare|RRLL
+Mission|Call In Super Destroyer|UUDDLRLR
+Mission|Cargo Container|UUDDRD
+Mission|Link Hellpods to Destroyer|LRUUU
+Mission|Aquifer Drill|LLLUDRDD
+Mission|Portable Comms Relay|UUDDLLD
+Mission|Prospecting Drill|DDLRDD
+Mission|Hive Breaker Drill|LUDRDD
+Mission|Activate E-711 Extraction Drill|DDLLDD
+Mission|Tactical Video Camera|RDDULLU
+Orbital|Orbital Gatling Barrage|RDLUU
+Orbital|Orbital Airburst Strike|RRR
+Orbital|Orbital 120MM HE Barrage|RRDLRD
+Orbital|Orbital 380MM HE Barrage|RDUULDD
+Orbital|Orbital Walking Barrage|RDRDRD
+Orbital|Orbital Laser|RDURD
+Orbital|Orbital Railcannon Strike|RUDDR
+Orbital|Orbital Precision Strike|RRU
+Orbital|Orbital Gas Strike|RRDR
+Orbital|Orbital EMS Strike|RRLD
+Orbital|Orbital Smoke Strike|RRDU
+Orbital|Orbital Napalm Barrage|RRDLRU
+Eagle|Eagle Strafing Run|URR
+Eagle|Eagle Airstrike|URDR
+Eagle|Eagle Cluster Bomb|URDDR
+Eagle|Eagle Napalm Airstrike|URDU
+Eagle|Eagle Smoke Strike|URUD
+Eagle|Eagle 110MM Rocket Pods|URUL
+Eagle|Eagle 500kg Bomb|URDDD
+Eagle|Eagle Gas Airstrike|URLR
+Supply|Machine Gun|DLDUR
+Supply|Heavy Machine Gun|DLUDD
+Supply|Anti-Materiel Rifle|DLRUD
+Supply|Stalwart|DLDUUL
+Supply|Expendable Anti-tank|DDLUR
+Supply|Recoilless Rifle|DLRRL
+Supply|Flamethrower|DLUDU
+Supply|Autocannon|DLDUUR
+Supply|Railgun|DRDULR
+Supply|SPEAR Launcher|DDUDD
+Supply|Grenade Launcher|DLULD
+Supply|Laser Cannon|DLDUL
+Supply|Quasar Cannon|DDULR
+Supply|Arc Thrower|DRDULL
+Supply|Jump Pack|DUUDU
+Supply|Supply Pack|DLDUUD
+Supply|Guard Dog Rover|DULURR
+Supply|Ballistic Shield Backpack|DLDDUL
+Supply|Shield Generator Pack|DULRLR
+Supply|Guard Dog|DULURD
+Supply|Patriot Exosuit|LDRULDD
+Supply|Emancipator Exosuit|LDRULDU
+Supply|Airburst Rocket Launcher|DUULR
+Supply|Commando|DLUDR
+Supply|StA-X3 W.A.S.P. Launcher|DDUDR
+Supply|Breaching Hammer|DLRLU
+Supply|Epoch|DLULR
+Supply|Bullet Storm|DLDRUL
+Supply|Speargun|DRDLUR
+Supply|Defoliation Tool|DLRRD
+Supply|Sterilizer|DLUDL
+Supply|Expendable Napalm|DDLUL
+Supply|Leveller|DDLUD
+Supply|De-Escalator|DRULR
+Supply|Belt-Fed Grenade Launcher|DLULUU
+Supply|C4 Pack|DRUURU
+Supply|Solo Silo|DURDD
+Supply|Cremator|DDRDUU
+Supply|Maxigun|DLRDUU
+Supply|One True Flag|DLRRU
+Supply|Directional Shield|DULRUU
+Supply|Guard Dog Hot Dog|DULULL
+Supply|Portable Hellbomb|DRUUU
+Supply|Guard Dog K-9|DULURL
+Supply|Hover Pack|DUUDLR
+Supply|Guard Dog Dog Breath|DULURU
+Supply|Warp Pack|DLRDLR
+Supply|Gunner FRV|LDRDRDU
+Supply|Bastion MK XVI|LDRDLDUDU
+Supply|Breakthrough Exosuit|LDRLRDU
+Supply|Lumberer Exosuit|LDRURLU
+Supply|Supply FRV|LDLLDUR
+Supply|40-K Meltagun|DLULLD
+Defensive|HMG Emplacement|DULRRL
+Defensive|Shield Generator Relay|DDLRLR
+Defensive|Tesla Tower|DURULR
+Defensive|Anti-Personnel Minefield|DLUR
+Defensive|Incendiary Mines|DLLD
+Defensive|Machine Gun Sentry|DURRU
+Defensive|Gatling Sentry|DURL
+Defensive|Mortar Sentry|DURRD
+Defensive|Autocannon Sentry|DURULU
+Defensive|Rocket Sentry|DURRL
+Defensive|EMS Mortar Sentry|DURDR
+Defensive|Anti-Tank Mines|DLUU
+Defensive|Grenadier Battlement|DRDLR
+Defensive|Gas Mines|DLLR
+Defensive|Anti-Tank Emplacement|DULRRR
+Defensive|Laser Sentry|DURDUR
+Defensive|Flame Sentry|DURDUU
+Defensive|Gas Mortar Sentry|DURDL

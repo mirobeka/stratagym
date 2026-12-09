@@ -1,0 +1,520 @@
+fileFormatVersion: 2
+guid: 49897a3170f49fe44b8137922adbd36b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -433129549663816732
+    second: grenadier-battlement_0
+  - first:
+      213: 7225381207728330682
+    second: grenadier-battlement_1
+  - first:
+      213: -4877835678391667946
+    second: grenadier-battlement_2
+  - first:
+      213: 2426930632551535174
+    second: grenadier-battlement_3
+  - first:
+      213: -8824374027368646288
+    second: grenadier-battlement_4
+  - first:
+      213: 378932956738908994
+    second: grenadier-battlement_5
+  - first:
+      213: 572254255975045017
+    second: grenadier-battlement_6
+  - first:
+      213: -303368097862593690
+    second: grenadier-battlement_7
+  - first:
+      213: 8952118675205617363
+    second: grenadier-battlement_8
+  - first:
+      213: -4789364871845912738
+    second: grenadier-battlement_9
+  - first:
+      213: 557361853694809405
+    second: grenadier-battlement_10
+  - first:
+      213: -8945575877733630298
+    second: grenadier-battlement_11
+  - first:
+      213: -2299894917605380951
+    second: grenadier-battlement_12
+  - first:
+      213: -8447699216410976169
+    second: grenadier-battlement_13
+  - first:
+      213: -8228741014491604419
+    second: grenadier-battlement_14
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: grenadier-battlement_0
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 236
+        width: 76
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e3309a28f63df9f0800000000000000
+      internalID: -433129549663816732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grenadier-battlement_1
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 236
+        width: 82
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab71e6d3de5b54460800000000000000
+      internalID: 7225381207728330682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grenadier-battlement_2
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 236
+        width: 76
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 613fcbc5b427e4cb0800000000000000
+      internalID: -4877835678391667946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grenadier-battlement_3
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 188
+        width: 36
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6429fb74d803ea120800000000000000
+      internalID: 2426930632551535174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grenadier-battlement_4
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 188
+        width: 76
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 079328d5396898580800000000000000
+      internalID: -8824374027368646288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grenadier-battlement_5
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 188
+        width: 76
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2437c18348d324500800000000000000
+      internalID: 378932956738908994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grenadier-battlement_6
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 188
+        width: 36
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9971990c63e01f700800000000000000
+      internalID: 572254255975045017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grenadier-battlement_7
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 139
+        width: 76
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 663d6b282583acbf0800000000000000
+      internalID: -303368097862593690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grenadier-battlement_8
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 139
+        width: 82
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d675c631805c3c70800000000000000
+      internalID: 8952118675205617363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grenadier-battlement_9
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 139
+        width: 76
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5fd3e13602c88db0800000000000000
+      internalID: -4789364871845912738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grenadier-battlement_10
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 14
+        width: 306
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3515d427a52cb700800000000000000
+      internalID: 557361853694809405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grenadier-battlement_11
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 95
+        width: 36
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ae3268822eead380800000000000000
+      internalID: -8945575877733630298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grenadier-battlement_12
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 81
+        width: 76
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9aca76ff1c12510e0800000000000000
+      internalID: -2299894917605380951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grenadier-battlement_13
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 81
+        width: 76
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7506a7c025eb3ca80800000000000000
+      internalID: -8447699216410976169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grenadier-battlement_14
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 93
+        width: 36
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3a5a8225a3adcd80800000000000000
+      internalID: -8228741014491604419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      grenadier-battlement_0: -433129549663816732
+      grenadier-battlement_1: 7225381207728330682
+      grenadier-battlement_10: 557361853694809405
+      grenadier-battlement_11: -8945575877733630298
+      grenadier-battlement_12: -2299894917605380951
+      grenadier-battlement_13: -8447699216410976169
+      grenadier-battlement_14: -8228741014491604419
+      grenadier-battlement_2: -4877835678391667946
+      grenadier-battlement_3: 2426930632551535174
+      grenadier-battlement_4: -8824374027368646288
+      grenadier-battlement_5: 378932956738908994
+      grenadier-battlement_6: 572254255975045017
+      grenadier-battlement_7: -303368097862593690
+      grenadier-battlement_8: 8952118675205617363
+      grenadier-battlement_9: -4789364871845912738
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,598 @@
+fileFormatVersion: 2
+guid: f143c97a9446186489cd9d9487adc81e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7399560515922854143
+    second: orbital-walking-barrage_0
+  - first:
+      213: 302756934200133319
+    second: orbital-walking-barrage_1
+  - first:
+      213: -3109998256409486853
+    second: orbital-walking-barrage_2
+  - first:
+      213: -4847974458548967647
+    second: orbital-walking-barrage_3
+  - first:
+      213: 1051763086698973420
+    second: orbital-walking-barrage_4
+  - first:
+      213: 555647622041250672
+    second: orbital-walking-barrage_5
+  - first:
+      213: 868378324971436782
+    second: orbital-walking-barrage_6
+  - first:
+      213: 448261566640790744
+    second: orbital-walking-barrage_7
+  - first:
+      213: 1968224360488880941
+    second: orbital-walking-barrage_8
+  - first:
+      213: 6189316759520750625
+    second: orbital-walking-barrage_9
+  - first:
+      213: 8996419378977152210
+    second: orbital-walking-barrage_10
+  - first:
+      213: 3843911319376043656
+    second: orbital-walking-barrage_11
+  - first:
+      213: -2983460418286357476
+    second: orbital-walking-barrage_12
+  - first:
+      213: 1539808510152026074
+    second: orbital-walking-barrage_13
+  - first:
+      213: 7230812846140122358
+    second: orbital-walking-barrage_14
+  - first:
+      213: -5878929815720091086
+    second: orbital-walking-barrage_15
+  - first:
+      213: 1917488311651011568
+    second: orbital-walking-barrage_16
+  - first:
+      213: -5438384817079172464
+    second: orbital-walking-barrage_17
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: orbital-walking-barrage_0
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 188
+        width: 13
+        height: 155
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff0869da51580b660800000000000000
+      internalID: 7399560515922854143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_1
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 331
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c6094cd3db933400800000000000000
+      internalID: 302756934200133319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_2
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 300
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf9d0a2301117d4d0800000000000000
+      internalID: -3109998256409486853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_3
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 273
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 127a5066ae888bcb0800000000000000
+      internalID: -4847974458548967647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_4
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 245
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce88f8274fc989e00800000000000000
+      internalID: 1051763086698973420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_5
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 218
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07b2f0c719e06b700800000000000000
+      internalID: 555647622041250672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_6
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 180
+        width: 20
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eea32965c791d0c00800000000000000
+      internalID: 868378324971436782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_7
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 187
+        width: 17
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8dc9516158b883600800000000000000
+      internalID: 448261566640790744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_8
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 191
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2bc535b0a9805b10800000000000000
+      internalID: 1968224360488880941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_9
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 108
+        width: 110
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12c2b95ecced4e550800000000000000
+      internalID: 6189316759520750625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_10
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 164
+        width: 23
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2dc9f5692c3b9dc70800000000000000
+      internalID: 8996419378977152210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_11
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 108
+        width: 79
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88e1383aaf0585530800000000000000
+      internalID: 3843911319376043656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_12
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 108
+        width: 80
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c147a9e7e8e9896d0800000000000000
+      internalID: -2983460418286357476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_13
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 108
+        width: 95
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad72cb58eaf7e5510800000000000000
+      internalID: 1539808510152026074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_14
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 17
+        width: 74
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f4638b19f1095460800000000000000
+      internalID: 7230812846140122358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_15
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 17
+        width: 97
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2322d820b78d96ea0800000000000000
+      internalID: -5878929815720091086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_16
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 17
+        width: 97
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fb0cecc5794c9a10800000000000000
+      internalID: 1917488311651011568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-walking-barrage_17
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 17
+        width: 33
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0924e1a92d9f684b0800000000000000
+      internalID: -5438384817079172464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      orbital-walking-barrage_0: 7399560515922854143
+      orbital-walking-barrage_1: 302756934200133319
+      orbital-walking-barrage_10: 8996419378977152210
+      orbital-walking-barrage_11: 3843911319376043656
+      orbital-walking-barrage_12: -2983460418286357476
+      orbital-walking-barrage_13: 1539808510152026074
+      orbital-walking-barrage_14: 7230812846140122358
+      orbital-walking-barrage_15: -5878929815720091086
+      orbital-walking-barrage_16: 1917488311651011568
+      orbital-walking-barrage_17: -5438384817079172464
+      orbital-walking-barrage_2: -3109998256409486853
+      orbital-walking-barrage_3: -4847974458548967647
+      orbital-walking-barrage_4: 1051763086698973420
+      orbital-walking-barrage_5: 555647622041250672
+      orbital-walking-barrage_6: 868378324971436782
+      orbital-walking-barrage_7: 448261566640790744
+      orbital-walking-barrage_8: 1968224360488880941
+      orbital-walking-barrage_9: 6189316759520750625
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,650 @@
+fileFormatVersion: 2
+guid: e2490cf104e99664face9bfbead6afe3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7036796344320124912
+    second: orbital-airburst-strike_0
+  - first:
+      213: -2061205837045617502
+    second: orbital-airburst-strike_1
+  - first:
+      213: 8096855139763439599
+    second: orbital-airburst-strike_2
+  - first:
+      213: -1043543434548628364
+    second: orbital-airburst-strike_3
+  - first:
+      213: -8615864240178530314
+    second: orbital-airburst-strike_4
+  - first:
+      213: -3552493010886205607
+    second: orbital-airburst-strike_5
+  - first:
+      213: -4591468230763400387
+    second: orbital-airburst-strike_6
+  - first:
+      213: -6035850426896420365
+    second: orbital-airburst-strike_7
+  - first:
+      213: -1069264146879830820
+    second: orbital-airburst-strike_8
+  - first:
+      213: -8159816424342698829
+    second: orbital-airburst-strike_9
+  - first:
+      213: -1036773107673011866
+    second: orbital-airburst-strike_10
+  - first:
+      213: 7323501406143101091
+    second: orbital-airburst-strike_11
+  - first:
+      213: -452374211767392889
+    second: orbital-airburst-strike_12
+  - first:
+      213: 3448542763474809384
+    second: orbital-airburst-strike_13
+  - first:
+      213: 8129353518491708867
+    second: orbital-airburst-strike_14
+  - first:
+      213: -415749207215650216
+    second: orbital-airburst-strike_15
+  - first:
+      213: -1391808293490850774
+    second: orbital-airburst-strike_16
+  - first:
+      213: 2568387074017757113
+    second: orbital-airburst-strike_17
+  - first:
+      213: -8491034578197540970
+    second: orbital-airburst-strike_18
+  - first:
+      213: 5569911043268880221
+    second: orbital-airburst-strike_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: orbital-airburst-strike_0
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 246
+        width: 79
+        height: 103
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0181804e107485e90800000000000000
+      internalID: -7036796344320124912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_1
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 222
+        width: 16
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ac2fe146302563e0800000000000000
+      internalID: -2061205837045617502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_2
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 221
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe74563c9decd5070800000000000000
+      internalID: 8096855139763439599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_3
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 223
+        width: 16
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 474b90476c69481f0800000000000000
+      internalID: -1043543434548628364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_4
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 196
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f7fa235f1d4e6880800000000000000
+      internalID: -8615864240178530314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_5
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 194
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95fd113bd6203bec0800000000000000
+      internalID: -3552493010886205607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_6
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 197
+        width: 16
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d333bd388f3d740c0800000000000000
+      internalID: -4591468230763400387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_7
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 108
+        width: 82
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f1f27b140a5c3ca0800000000000000
+      internalID: -6035850426896420365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_8
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 108
+        width: 67
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd4aa227ce53921f0800000000000000
+      internalID: -1069264146879830820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_9
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 170
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b4c7a2d13282ce80800000000000000
+      internalID: -8159816424342698829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_10
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 166
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 669e8740a54ac91f0800000000000000
+      internalID: -1036773107673011866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_11
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 108
+        width: 67
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a8bb313abd42a560800000000000000
+      internalID: 7323501406143101091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_12
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 171
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 785ae0a1d08d8b9f0800000000000000
+      internalID: -452374211767392889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_13
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 108
+        width: 68
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 822f8a94f5fabdf20800000000000000
+      internalID: 3448542763474809384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_14
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 139
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cd254334f341d070800000000000000
+      internalID: 8129353518491708867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_15
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 111
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85ac24c7c46fa3af0800000000000000
+      internalID: -415749207215650216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_16
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 17
+        width: 74
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a24090f2bbd4face0800000000000000
+      internalID: -1391808293490850774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_17
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 17
+        width: 97
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b788889f6eb4a320800000000000000
+      internalID: 2568387074017757113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_18
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 17
+        width: 97
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69f0afed909c92a80800000000000000
+      internalID: -8491034578197540970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-airburst-strike_19
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 17
+        width: 33
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d57219c459c4c4d40800000000000000
+      internalID: 5569911043268880221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      orbital-airburst-strike_0: -7036796344320124912
+      orbital-airburst-strike_1: -2061205837045617502
+      orbital-airburst-strike_10: -1036773107673011866
+      orbital-airburst-strike_11: 7323501406143101091
+      orbital-airburst-strike_12: -452374211767392889
+      orbital-airburst-strike_13: 3448542763474809384
+      orbital-airburst-strike_14: 8129353518491708867
+      orbital-airburst-strike_15: -415749207215650216
+      orbital-airburst-strike_16: -1391808293490850774
+      orbital-airburst-strike_17: 2568387074017757113
+      orbital-airburst-strike_18: -8491034578197540970
+      orbital-airburst-strike_19: 5569911043268880221
+      orbital-airburst-strike_2: 8096855139763439599
+      orbital-airburst-strike_3: -1043543434548628364
+      orbital-airburst-strike_4: -8615864240178530314
+      orbital-airburst-strike_5: -3552493010886205607
+      orbital-airburst-strike_6: -4591468230763400387
+      orbital-airburst-strike_7: -6035850426896420365
+      orbital-airburst-strike_8: -1069264146879830820
+      orbital-airburst-strike_9: -8159816424342698829
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

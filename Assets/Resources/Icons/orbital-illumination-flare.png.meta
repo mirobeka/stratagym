@@ -1,0 +1,468 @@
+fileFormatVersion: 2
+guid: 8ea341b1999c7b44980db3d02a72d91b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8855310391531981147
+    second: orbital-illumination-flare_0
+  - first:
+      213: -5189538449320087517
+    second: orbital-illumination-flare_1
+  - first:
+      213: 1375745064554257974
+    second: orbital-illumination-flare_2
+  - first:
+      213: 2925027383478668824
+    second: orbital-illumination-flare_3
+  - first:
+      213: -6584216300009674800
+    second: orbital-illumination-flare_4
+  - first:
+      213: 6239978340678656002
+    second: orbital-illumination-flare_5
+  - first:
+      213: 6956299827200259716
+    second: orbital-illumination-flare_6
+  - first:
+      213: -8508498419398681544
+    second: orbital-illumination-flare_7
+  - first:
+      213: -2336993850731533752
+    second: orbital-illumination-flare_8
+  - first:
+      213: -8484250192489272394
+    second: orbital-illumination-flare_9
+  - first:
+      213: 2103619642434340746
+    second: orbital-illumination-flare_10
+  - first:
+      213: 1686713863566366866
+    second: orbital-illumination-flare_11
+  - first:
+      213: -7238229343457849880
+    second: orbital-illumination-flare_12
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: orbital-illumination-flare_0
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 309
+        width: 63
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b59c61732e164ea70800000000000000
+      internalID: 8855310391531981147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-illumination-flare_1
+      rect:
+        serializedVersion: 2
+        x: 374
+        y: 361
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3207b04964e0bf7b0800000000000000
+      internalID: -5189538449320087517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-illumination-flare_2
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 220
+        width: 39
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63ed042e8d0a71310800000000000000
+      internalID: 1375745064554257974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-illumination-flare_3
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 239
+        width: 16
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81e498668e8c79820800000000000000
+      internalID: 2925027383478668824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-illumination-flare_4
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 221
+        width: 39
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d72699e82a20a4a0800000000000000
+      internalID: -6584216300009674800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-illumination-flare_5
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 185
+        width: 101
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20068427d3bd89650800000000000000
+      internalID: 6239978340678656002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-illumination-flare_6
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 154
+        width: 76
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 486f16736ddb98060800000000000000
+      internalID: 6956299827200259716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-illumination-flare_7
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 185
+        width: 81
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83cd4cb74cdbbe980800000000000000
+      internalID: -8508498419398681544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-illumination-flare_8
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 124
+        width: 39
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84aefd48974519fd0800000000000000
+      internalID: -2336993850731533752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-illumination-flare_9
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 78
+        width: 16
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bb2323c663e14a80800000000000000
+      internalID: -8484250192489272394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-illumination-flare_10
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 124
+        width: 39
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8745d95bee813d10800000000000000
+      internalID: 2103619642434340746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-illumination-flare_11
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 11
+        width: 63
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29899938259686710800000000000000
+      internalID: 1686713863566366866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-illumination-flare_12
+      rect:
+        serializedVersion: 2
+        x: 374
+        y: 11
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8edc26c03c4ac8b90800000000000000
+      internalID: -7238229343457849880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      orbital-illumination-flare_0: 8855310391531981147
+      orbital-illumination-flare_1: -5189538449320087517
+      orbital-illumination-flare_10: 2103619642434340746
+      orbital-illumination-flare_11: 1686713863566366866
+      orbital-illumination-flare_12: -7238229343457849880
+      orbital-illumination-flare_2: 1375745064554257974
+      orbital-illumination-flare_3: 2925027383478668824
+      orbital-illumination-flare_4: -6584216300009674800
+      orbital-illumination-flare_5: 6239978340678656002
+      orbital-illumination-flare_6: 6956299827200259716
+      orbital-illumination-flare_7: -8508498419398681544
+      orbital-illumination-flare_8: -2336993850731533752
+      orbital-illumination-flare_9: -8484250192489272394
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

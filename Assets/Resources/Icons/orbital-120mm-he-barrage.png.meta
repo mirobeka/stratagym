@@ -1,0 +1,546 @@
+fileFormatVersion: 2
+guid: 77a8311b9a1d60f4596f20d57d663d18
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6242067861856163714
+    second: orbital-120mm-he-barrage_0
+  - first:
+      213: -2399336408239601136
+    second: orbital-120mm-he-barrage_1
+  - first:
+      213: -7355818448875368532
+    second: orbital-120mm-he-barrage_2
+  - first:
+      213: -1093170054037838771
+    second: orbital-120mm-he-barrage_3
+  - first:
+      213: 9013420613237612161
+    second: orbital-120mm-he-barrage_4
+  - first:
+      213: 7276683347531430581
+    second: orbital-120mm-he-barrage_5
+  - first:
+      213: 6973455039882030984
+    second: orbital-120mm-he-barrage_6
+  - first:
+      213: -3916939441908539400
+    second: orbital-120mm-he-barrage_7
+  - first:
+      213: -4323210415317789586
+    second: orbital-120mm-he-barrage_8
+  - first:
+      213: -2085004357465711061
+    second: orbital-120mm-he-barrage_9
+  - first:
+      213: -5208792840298339307
+    second: orbital-120mm-he-barrage_10
+  - first:
+      213: 5929838927622951000
+    second: orbital-120mm-he-barrage_11
+  - first:
+      213: 237908440216858098
+    second: orbital-120mm-he-barrage_12
+  - first:
+      213: 3121350797730188435
+    second: orbital-120mm-he-barrage_13
+  - first:
+      213: -2684452812259025961
+    second: orbital-120mm-he-barrage_14
+  - first:
+      213: 847181260639880602
+    second: orbital-120mm-he-barrage_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: orbital-120mm-he-barrage_0
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 288
+        width: 43
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e786e2ef958bf59a0800000000000000
+      internalID: -6242067861856163714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-120mm-he-barrage_1
+      rect:
+        serializedVersion: 2
+        x: 236
+        y: 288
+        width: 43
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01a873abf38d3bed0800000000000000
+      internalID: -2399336408239601136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-120mm-he-barrage_2
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 288
+        width: 42
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cafc482f712eae990800000000000000
+      internalID: -7355818448875368532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-120mm-he-barrage_3
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 133
+        width: 43
+        height: 140
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d44eaf1b0a744d0f0800000000000000
+      internalID: -1093170054037838771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-120mm-he-barrage_4
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 108
+        width: 79
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18e1637ea4a161d70800000000000000
+      internalID: 9013420613237612161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-120mm-he-barrage_5
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 157
+        width: 32
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ba7c9873f8fbf460800000000000000
+      internalID: 7276683347531430581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-120mm-he-barrage_6
+      rect:
+        serializedVersion: 2
+        x: 236
+        y: 133
+        width: 43
+        height: 140
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88f635d6960b6c060800000000000000
+      internalID: 6973455039882030984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-120mm-he-barrage_7
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 108
+        width: 80
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ff1356945c34a9c0800000000000000
+      internalID: -3916939441908539400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-120mm-he-barrage_8
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 157
+        width: 30
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e64d6b9580fd004c0800000000000000
+      internalID: -4323210415317789586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-120mm-he-barrage_9
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 133
+        width: 42
+        height: 140
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2e5d1e65939013e0800000000000000
+      internalID: -2085004357465711061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-120mm-he-barrage_10
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 108
+        width: 57
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5146b655286a6b7b0800000000000000
+      internalID: -5208792840298339307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-120mm-he-barrage_11
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 108
+        width: 44
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 850df3846150b4250800000000000000
+      internalID: 5929838927622951000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-120mm-he-barrage_12
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 17
+        width: 74
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fd613447783d4300800000000000000
+      internalID: 237908440216858098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-120mm-he-barrage_13
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 17
+        width: 97
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39c071e4304415b20800000000000000
+      internalID: 3121350797730188435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-120mm-he-barrage_14
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 17
+        width: 97
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7db900dd368eebad0800000000000000
+      internalID: -2684452812259025961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: orbital-120mm-he-barrage_15
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 17
+        width: 33
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a95cec43edac1cb00800000000000000
+      internalID: 847181260639880602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      orbital-120mm-he-barrage_0: -6242067861856163714
+      orbital-120mm-he-barrage_1: -2399336408239601136
+      orbital-120mm-he-barrage_10: -5208792840298339307
+      orbital-120mm-he-barrage_11: 5929838927622951000
+      orbital-120mm-he-barrage_12: 237908440216858098
+      orbital-120mm-he-barrage_13: 3121350797730188435
+      orbital-120mm-he-barrage_14: -2684452812259025961
+      orbital-120mm-he-barrage_15: 847181260639880602
+      orbital-120mm-he-barrage_2: -7355818448875368532
+      orbital-120mm-he-barrage_3: -1093170054037838771
+      orbital-120mm-he-barrage_4: 9013420613237612161
+      orbital-120mm-he-barrage_5: 7276683347531430581
+      orbital-120mm-he-barrage_6: 6973455039882030984
+      orbital-120mm-he-barrage_7: -3916939441908539400
+      orbital-120mm-he-barrage_8: -4323210415317789586
+      orbital-120mm-he-barrage_9: -2085004357465711061
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
