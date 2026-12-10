@@ -45,7 +45,7 @@ the import until a newer filediver release exists; having the app download the l
 itself is an open idea, not decided.
 
 ### D-003: Stratagem icons from nvigneux stay in the repository, credited and outside the code license
-**Date:** 2026-12-10 · **Status:** active
+**Date:** 2026-12-10 · **Status:** active; "shows its name" is replaced by D-010, and there are 111 icons since then
 
 **Decision:** The 105 stratagem icons (`IconsSvg/*.svg` and their PNG renderings in
 `Assets/Resources/Icons/`) are the unchanged files of
@@ -94,6 +94,21 @@ publishable.
 **Consequences:** A missing piece of interface is written here (`Assets/Scripts/Trainer.cs`,
 `Trainer.Dialogs.cs`, `Controls.cs`). Third-party code under a license that allows
 redistribution stays possible under the rule of D-004.
+
+### D-011: The application icon is the Orbital Precision Strike stratagem icon
+**Date:** 2026-12-10 · **Status:** active
+
+**Decision:** The exe and its window carry `Assets/AppIcon.png` (Default Icon of the Player
+Settings): the Orbital Precision Strike icon of the nvigneux set, drawn on a black tile with a
+border in the app's yellow, the way the app shows a chosen stratagem.
+**Why:** The build had Unity's default icon. Miro chose this stratagem's icon for the app.
+**Rejected alternatives:** The icon as it is, on a transparent background: its white arrow
+disappears on a light desktop or folder.
+**Consequences:** The app icon is third-party material like the other icons (D-003): it is
+listed in `THIRD_PARTY_NOTICES.md` and credited in the README, and it goes if the icons have to
+go. It is a stratagem icon, not the game's logo or key art, which stay out of the project. A
+new picture is rendered from the SVG again; the import settings in its `.meta` keep it
+uncompressed.
 
 ---
 
@@ -172,3 +187,23 @@ button while entering a code is part of what is being trained.
 **Consequences:** The freed button opens Settings (Esc / View). The value "hold" saved by older
 versions is ignored. If a mode without holding is wanted again, it belongs to the controls in
 Settings (D-008), not to a switch in the menu.
+
+### D-010: A stratagem without an icon is not shown; stratagems the game gives one icon share its file
+**Date:** 2026-12-10 · **Status:** active
+
+**Decision:** The app lists only stratagems that have an icon. A line of
+`Assets/Resources/stratagems.txt` may name the icon of another stratagem in a fourth field,
+used where the game itself shows one icon for both (the drills, the uploads, the cargo
+containers). A stratagem that has neither is left out of the menu and of practice.
+**Why:** Six mission stratagems had no icon in the nvigneux repository and were drawn as a grey
+tile with their name, which looked unfinished among the icons. Miro: use the same icon where
+we know which one the game shows, and do not show the ones we do not have.
+**Rejected alternatives:** Keeping the name tile and making it easier to read. Drawing our own
+pictograms: against D-003, and they would not look like the game's.
+**Consequences:** This replaces "A stratagem without an icon shows its name" in D-003. If the
+icons ever had to be removed, the name tile has to come back first (it is in the history
+before this change), otherwise the app lists nothing. Which stratagems share an icon was read
+from helldivers.wiki.gg on 2026-12-10; that "Link Hellpods to Destroyer" is the wiki's
+"Reinforcement Pods" is a guess from the identical code. Tactical Video Camera stays in the
+list and appears once it has an icon. A name in a saved loadout that the app does not list is
+dropped when it starts.

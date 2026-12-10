@@ -1,11 +1,14 @@
-# Category|Name|Code (U D L R). Icon = Resources/Icons/<slug of name>.png (optional).
-# Codes taken from https://hellstrat.com/helldivers-2-stratagem-list
+# Category|Name|Code|Icon. The code is written in the letters U D L R. The icon is Resources/Icons/<slug of the name>.png;
+# a fourth field gives the slug of another stratagem's icon where the game shows the same icon for both.
+# A stratagem without an icon is left out of the app.
+# Codes taken from https://hellstrat.com/helldivers-2-stratagem-list. Dark Fluid Vessel, Tectonic Drill, Maelstrom,
+# Incinerator FRV, Apex and Nova, and which stratagems share an icon, are from https://helldivers.wiki.gg (2026-12-10).
 Mission|Resupply|DDUR
 Mission|Reinforce|UDRLU
 Mission|Eagle Rearm|UULUR
 Mission|SOS Beacon|UDRU
 Mission|Hell Bomb|DULDURDU
-Mission|SSSD Delivery|DDDDDUU
+Mission|SSSD Delivery|DDDDDUU|upload-data
 Mission|Seismic Probe|UULRDD
 Mission|Upload Data|LRUUU
 Mission|SEAF Artillery|RUUD
@@ -13,13 +16,15 @@ Mission|Super Earth Flag|DUDU
 Mission|Orbital Illumination Flare|RRLL
 Mission|Call In Super Destroyer|UUDDLRLR
 Mission|Cargo Container|UUDDRD
-Mission|Link Hellpods to Destroyer|LRUUU
-Mission|Aquifer Drill|LLLUDRDD
-Mission|Portable Comms Relay|UUDDLLD
+Mission|Link Hellpods to Destroyer|LRUUU|upload-data
+Mission|Aquifer Drill|LLLUDRDD|prospecting-drill
+Mission|Portable Comms Relay|UUDDLLD|cargo-container
 Mission|Prospecting Drill|DDLRDD
 Mission|Hive Breaker Drill|LUDRDD
-Mission|Activate E-711 Extraction Drill|DDLLDD
+Mission|Activate E-711 Extraction Drill|DDLLDD|prospecting-drill
 Mission|Tactical Video Camera|RDDULLU
+Mission|Dark Fluid Vessel|ULRDUU
+Mission|Tectonic Drill|UDUDUD
 Orbital|Orbital Gatling Barrage|RDLUU
 Orbital|Orbital Airburst Strike|RRR
 Orbital|Orbital 120MM HE Barrage|RRDLRD
@@ -89,10 +94,14 @@ Supply|Guard Dog Dog Breath|DULURU
 Supply|Warp Pack|DLRDLR
 Supply|Gunner FRV|LDRDRDU
 Supply|Bastion MK XVI|LDRDLDUDU
+Supply|Maelstrom|LDRDLDULR
 Supply|Breakthrough Exosuit|LDRLRDU
 Supply|Lumberer Exosuit|LDRURLU
 Supply|Supply FRV|LDLLDUR
+Supply|Incinerator FRV|LDRLDUU
 Supply|40-K Meltagun|DLULLD
+Supply|Apex|DLLUDL
+Supply|Nova|DLRDD
 Defensive|HMG Emplacement|DULRRL
 Defensive|Shield Generator Relay|DDLRLR
 Defensive|Tesla Tower|DURULR

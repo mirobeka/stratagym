@@ -46,8 +46,13 @@ All code, comments, docs and commit messages are in English.
   dialogs is separate and always takes WASD, the arrow keys and the D-pad. Hints draw what is
   actually bound (D-008). The call-in menu always needs its button held (D-009).
 - **Stratagems** are data: `Assets/Resources/stratagems.txt`, one `Category|Name|Code` line each
-  (code in U, D, L, R). The icon is `Assets/Resources/Icons/<slug of the name>.png`, optional;
-  the SVG sources of the icons are in `IconsSvg/` (outside `Assets`, Unity does not import them).
+  (code in U, D, L, R). The icon is `Assets/Resources/Icons/<slug of the name>.png`, or the one
+  whose slug a fourth field names where the game shows one icon for two stratagems; a stratagem
+  without an icon is not shown (D-010). The SVG sources of the icons are in `IconsSvg/` (outside
+  `Assets`, Unity does not import them). A new icon is the upstream SVG copied unchanged, a
+  384 x 384 PNG rendered from it, and the PNG's `.meta` as Unity writes it on import.
+- **The icon of the exe** is `Assets/AppIcon.png`, the Default Icon of the Player Settings: the
+  Orbital Precision Strike icon on a black tile with a border in the app's yellow (D-011).
 - **Sounds:** generated beeps by default. A WAV in the `Sounds` folder replaces the beep of its
   kind. The import runs the bundled filediver on the game's sound banks and keeps the media ids
   listed in `GameSounds` (`Trainer.cs`); which sound plays at which moment follows the game's
@@ -97,8 +102,9 @@ There are no automated tests; a change is checked by compiling, building and the
   is killed does not write the end of its log. A window started from a background shell has no
   focus and the player pauses until it is brought forward.
 - **Interface check:** `Builds\Stratagym.exe -shots <folder> -logFile <log>` saves a PNG of
-  every screen and dialog, then goes through Settings, rebinding and one call-in with simulated
-  key and controller presses, and quits (about 40 s). Read the pictures after any change to the
+  every screen and dialog, resizes the window a few times and checks that the menu still fits,
+  then goes through Settings, rebinding and one call-in with simulated key and controller
+  presses, and quits (about 30 s). Read the pictures after any change to the
   layout; the log must hold "Shots: done" and no line starting with "Shots: expected". The
   window has to be visible (a hidden one renders black) but needs no focus; real key presses
   and mouse moves on it during the run can spoil the check. Add a step to `Shots`

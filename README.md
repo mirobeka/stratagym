@@ -86,15 +86,19 @@ press the new key or button; if another control had it, the two swap.
 
 The whole app is a handful of scripts in `Assets/Scripts`; the scene is empty and the app builds
 its interface in code. The stratagem list is `Assets/Resources/stratagems.txt`, one line per
-stratagem: `Category|Name|Code`, the code written with the letters U, D, L and R. An icon is
-optional: a PNG in `Assets/Resources/Icons` named after the stratagem in lower case with dashes
-(`Eagle 500kg Bomb` is `eagle-500kg-bomb.png`); without one the app shows the name.
+stratagem: `Category|Name|Code`, the code written with the letters U, D, L and R. The icon is a
+PNG in `Assets/Resources/Icons` named after the stratagem in lower case with dashes
+(`Eagle 500kg Bomb` is `eagle-500kg-bomb.png`). Where the game shows the same icon for two
+stratagems, a fourth field names the icon to use (`Mission|Aquifer Drill|LLLUDRDD|prospecting-drill`).
+A stratagem without an icon is left out of the app.
 
 ## Credits
 
-- Stratagem icons by [nvigneux](https://github.com/nvigneux/Helldivers-2-Stratagems-icons-svg).
+- Stratagem icons by [nvigneux](https://github.com/nvigneux/Helldivers-2-Stratagems-icons-svg);
+  the application's own icon is made from one of them, Orbital Precision Strike.
 - Game asset extraction by [filediver](https://github.com/xypwn/filediver) (BSD 3-Clause).
-- Stratagem codes from [hellstrat.com](https://hellstrat.com/helldivers-2-stratagem-list).
+- Stratagem codes from [hellstrat.com](https://hellstrat.com/helldivers-2-stratagem-list) and the
+  [Helldivers Wiki](https://helldivers.wiki.gg).
 
 Details and license texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

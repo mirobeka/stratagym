@@ -71,13 +71,15 @@ public partial class Trainer : MonoBehaviour
     static readonly Key[] Wasd = { Key.W, Key.S, Key.A, Key.D },
         Arrows = { Key.UpArrow, Key.DownArrow, Key.LeftArrow, Key.RightArrow };
 
-    const int CategoryWidth = 150, CategoryGap = 10; // menu grid: the column of category names, the space between categories
+    // menu grid: the column of category names, the space between categories, the space a tile takes on top of its size
+    // (Icon gives it a margin of 4 on every side)
+    const int CategoryWidth = 158, CategoryGap = 10, TileGap = 8;
 
     readonly List<Strat> strats = new List<Strat>();
     readonly List<Loadout> loadouts = new List<Loadout>();
     readonly List<Strat> queue = new List<Strat>();
     readonly List<Row> rows = new List<Row>();
-    readonly List<(float t0, float dur, System.Action<float> step)> tweens = new List<(float, float, System.Action<float>)>();
+    readonly List<(float t0, float dur, System.Action<float> step, object tag)> tweens = new List<(float, float, System.Action<float>, object)>();
     readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
     string soundDir;
     Task<string> importTask, findTask; // findTask: the search for the game in the Steam libraries, started at launch
@@ -94,7 +96,7 @@ public partial class Trainer : MonoBehaviour
     int humId; // goes up whenever the hum starts or stops, so a fade still running leaves the next hum alone
     Strat cursor;
     int cur; // active loadout
-    int tileSize; // of the menu grid, see FitGrid
+    readonly List<Label> categoryLabels = new List<Label>(); // of the menu grid, in the order of the categories, see FitGrid
     int scheme, promptState = -1; // scheme: 0 keyboard, 1 Xbox pad, 2 PlayStation pad (whichever was used last)
     string psSelect = "Share";
     bool playing, open, armed;
@@ -144,9 +146,11 @@ public partial class Trainer : MonoBehaviour
         foreach (var line in Resources.Load<TextAsset>("stratagems").text.Split('\n'))
         {
             var f = line.Trim().Split('|');
-            if (f.Length != 3 || line.StartsWith("#")) continue;
-            var slug = Regex.Replace(f[1].ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
-            strats.Add(new Strat { cat = f[0], name = f[1], code = f[2], icon = Resources.Load<Texture2D>("Icons/" + slug) });
+            if (f.Length < 3 || f.Length > 4 || line.StartsWith("#")) continue;
+            // the icon is named after the stratagem, unless the line names the icon it shares with another one
+            var slug = f.Length == 4 ? f[3] : Regex.Replace(f[1].ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+            var icon = Resources.Load<Texture2D>("Icons/" + slug);
+            if (icon != null) strats.Add(new Strat { cat = f[0], name = f[1], code = f[2], icon = icon }); // without an icon it is left out (D-010)
         }
         cursor = strats[0];
         if (Gamepad.current != null) scheme = SchemeOf(pad = Gamepad.current);
@@ -154,8 +158,8 @@ public partial class Trainer : MonoBehaviour
         foreach (var line in PlayerPrefs.GetString("loadouts", "").Split('\n'))
         {
             var f = line.Split('\t');
-            if (f.Length == 2)
-                loadouts.Add(new Loadout { name = f[0], set = f[1].Split('|').Where(n => n != "").Distinct().ToList() });
+            if (f.Length == 2) // a name that is not in the list any more is dropped
+                loadouts.Add(new Loadout { name = f[0], set = f[1].Split('|').Where(n => strats.Any(s => s.name == n)).Distinct().ToList() });
         }
         if (loadouts.Count == 0)
             loadouts.Add(new Loadout { name = "ALL", set = strats.Select(s => s.name).ToList() });
@@ -174,26 +178,30 @@ public partial class Trainer : MonoBehaviour
         head.Add(settingsHint = new VisualElement { style = { flexShrink = 0 } });
         settingsHint.RegisterCallback<ClickEvent>(_ => { if (dialogs.Count == 0) OpenSettings(); });
         menu.Add(head);
-        menu.Add(orderRow = new VisualElement { style = { flexDirection = FlexDirection.Row, flexWrap = Wrap.Wrap, justifyContent = Justify.Center, minHeight = 58, marginTop = 6, flexShrink = 0 } });
-        grid = new VisualElement { style = { flexGrow = 1, flexBasis = 0, justifyContent = Justify.Center } };
+        // The loadout in call-in menu order. The height it keeps while it is empty is on a box around the row: with it
+        // on the wrapping row itself, a loadout that fills several lines made the row that high for every line.
+        var orderBox = new VisualElement { style = { minHeight = 58, marginTop = 6, flexShrink = 0 } };
+        orderBox.Add(orderRow = new VisualElement { style = { flexDirection = FlexDirection.Row, flexWrap = Wrap.Wrap, justifyContent = Justify.Center } });
+        menu.Add(orderBox);
+        // the grid's children have no layout of their own: FitGrid gives every category name and tile its place
+        grid = new VisualElement { style = { flexGrow = 1, flexBasis = 0 } };
         foreach (var group in strats.GroupBy(s => s.cat))
         {
-            var line = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center, flexShrink = 0, marginBottom = CategoryGap } };
             var header = Text(group.Key.ToUpperInvariant(), 20, Dim);
-            header.style.width = CategoryWidth;
-            header.style.flexShrink = 0;
+            header.style.position = Position.Absolute;
+            header.style.width = CategoryWidth - 8; // a label has a margin of 4 on its sides: the names start in line with the title
+            header.style.marginTop = header.style.marginBottom = 0;
             header.style.unityTextAlign = TextAnchor.MiddleLeft;
-            line.Add(header);
-            var tiles = new VisualElement { style = { flexDirection = FlexDirection.Row, flexWrap = Wrap.Wrap, flexGrow = 1, flexBasis = 0 } };
+            categoryLabels.Add(header);
+            grid.Add(header);
             foreach (var s in group)
             {
                 var strat = s;
                 s.tile = Icon(s, 84);
+                s.tile.style.position = Position.Absolute;
                 s.tile.RegisterCallback<ClickEvent>(_ => { if (dialogs.Count > 0) return; cursor = strat; Toggle(strat); RefreshMenu(); });
-                tiles.Add(s.tile);
+                grid.Add(s.tile);
             }
-            line.Add(tiles);
-            grid.Add(line);
         }
         grid.RegisterCallback<GeometryChangedEvent>(_ => FitGrid());
         menu.Add(grid);
@@ -288,7 +296,7 @@ public partial class Trainer : MonoBehaviour
 
         for (int i = tweens.Count - 1; i >= 0; i--)
         {
-            var (t0, dur, step) = tweens[i];
+            var (t0, dur, step, _) = tweens[i];
             float t = Mathf.Clamp01((Time.unscaledTime - t0) / dur);
             step(t);
             if (t >= 1) tweens.RemoveAt(i);
@@ -335,8 +343,14 @@ public partial class Trainer : MonoBehaviour
         cur = Mathf.Clamp(index, 0, loadouts.Count - 1);
         Play("tab", 3, 520);
         Save();
-        int n = 0;
-        foreach (var s in strats.Where(On)) PunchTile(s, 1.35f, n++ * .012f); // selected tiles ripple in
+        // The tiles of the loadout pop in, all at the same moment: one after the other took over a second for a large
+        // loadout. What the switch before this one left running on the tiles ends here.
+        tweens.RemoveAll(t => t.tag == grid);
+        foreach (var s in strats)
+        {
+            Scale(s.tile, s == cursor ? 1.1f : 1);
+            if (On(s)) PunchTile(s, 1.35f);
+        }
     }
 
     void NewLoadout()
@@ -361,26 +375,51 @@ public partial class Trainer : MonoBehaviour
             ("Cancel", null));
     }
 
-    // The grid never scrolls: its tiles get the largest size at which every category still fits into the space the grid has.
+    // The grid never scrolls: its tiles get the largest size at which every category still fits into the space the grid
+    // has, and every tile and category name is put in its place here, the rows in the middle of that space.
+    // Rows that wrap by themselves (flex-wrap) do not work for this: with the interface scaled to the window Unity snaps
+    // margins to whole pixels, a row then holds fewer tiles than was worked out, and the grid grows over its neighbours.
     void FitGrid()
     {
-        float width = grid.contentRect.width - CategoryWidth - 1, height = grid.contentRect.height;
+        float width = grid.contentRect.width - CategoryWidth, height = grid.contentRect.height;
         if (float.IsNaN(width) || width <= 0 || height <= 0) return; // not laid out, e.g. hidden during practice
-        var counts = strats.GroupBy(s => s.cat).Select(g => g.Count()).ToList();
-        int size = 96;
-        for (; size > 24; size -= 2)
+        var groups = strats.GroupBy(s => s.cat).Select(g => g.ToList()).ToList();
+        int size = 96, perRow;
+        float total;
+        while (true)
         {
-            int perRow = Mathf.Max(1, (int)(width / (size + 8))); // a tile has a margin of 4 on every side
-            if (counts.Sum(n => (n + perRow - 1) / perRow * (size + 8) + CategoryGap) <= height) break;
+            perRow = Mathf.Max(1, (int)(width / (size + TileGap)));
+            total = groups.Sum(g => (g.Count + perRow - 1) / perRow) * (size + TileGap) + (groups.Count - 1) * CategoryGap;
+            if (total <= height || size <= 24) break; // a window too small even for the smallest tiles: the rest hangs out below
+            size -= 2;
         }
-        if (size == tileSize) return;
-        tileSize = size;
-        foreach (var s in strats)
+
+        float pitch = size + TileGap, y = Mathf.Max(0, (height - total) / 2);
+        for (int g = 0; g < groups.Count; g++)
         {
-            s.tile.style.width = s.tile.style.height = size;
-            var name = s.tile.Q<Label>(); // a stratagem without an icon
-            if (name != null) name.style.fontSize = Mathf.Max(9, size / 8);
+            int rows = (groups[g].Count + perRow - 1) / perRow;
+            categoryLabels[g].style.top = y;
+            categoryLabels[g].style.height = rows * pitch;
+            for (int i = 0; i < groups[g].Count; i++)
+            {
+                var tile = groups[g][i].tile;
+                tile.style.left = CategoryWidth + i % perRow * pitch;
+                tile.style.top = y + i / perRow * pitch;
+                tile.style.width = tile.style.height = size;
+            }
+            y += rows * pitch + CategoryGap;
         }
+    }
+
+    // Whether every tile lies inside the grid's part of the menu: the check of `-shots` at different window sizes.
+    bool GridFits()
+    {
+        var box = grid.worldBound;
+        return strats.All(s =>
+        {
+            var tile = s.tile.parent.LocalToWorld(s.tile.layout); // without the tile's own scale: the cursor's is drawn larger
+            return tile.xMin >= box.xMin - .5f && tile.xMax <= box.xMax + .5f && tile.yMin >= box.yMin - .5f && tile.yMax <= box.yMax + .5f;
+        });
     }
 
     void UpdateMenu()
@@ -729,19 +768,20 @@ public partial class Trainer : MonoBehaviour
 
     // ----------------------------------------------------------- animation
 
-    // step(t) is called every frame with t going 0..1; a delayed tween sits at t=0 until it starts
-    void Tween(float dur, System.Action<float> step, float delay = 0)
+    // step(t) is called every frame with t going 0..1; a delayed tween sits at t=0 until it starts. The tag is for
+    // tweens that have to be stopped together (the tiles of the menu grid, see SwitchLoadout).
+    void Tween(float dur, System.Action<float> step, float delay = 0, object tag = null)
     {
         step(0);
-        tweens.Add((Time.unscaledTime + delay, dur, step));
+        tweens.Add((Time.unscaledTime + delay, dur, step, tag));
     }
 
     void Punch(VisualElement e, float from, float to = 1, float dur = .18f, float delay = 0) =>
         Tween(dur, t => Scale(e, Mathf.Lerp(from, to, 1 - (1 - t) * (1 - t))), delay);
 
     // settles on whatever size the tile should have by then (the cursor may have moved on)
-    void PunchTile(Strat s, float from, float delay = 0) =>
-        Tween(.18f, t => Scale(s.tile, Mathf.Lerp(from, s == cursor ? 1.1f : 1, 1 - (1 - t) * (1 - t))), delay);
+    void PunchTile(Strat s, float from) =>
+        Tween(.18f, t => Scale(s.tile, Mathf.Lerp(from, s == cursor ? 1.1f : 1, 1 - (1 - t) * (1 - t))), 0, grid);
 
     void Flash(Color c, float strength = .22f) =>
         Tween(.35f, t => flash.style.backgroundColor = new Color(c.r, c.g, c.b, strength * (1 - t)));
@@ -1258,19 +1298,9 @@ public partial class Trainer : MonoBehaviour
 
     static VisualElement Icon(Strat s, int size)
     {
-        var e = new VisualElement { style = { width = size, height = size, justifyContent = Justify.Center, flexShrink = 0, overflow = Overflow.Hidden } };
+        var e = new VisualElement { style = { width = size, height = size, flexShrink = 0, backgroundColor = Color.black, backgroundImage = new StyleBackground(s.icon) } };
         e.style.marginLeft = e.style.marginRight = e.style.marginTop = e.style.marginBottom = 4;
         e.style.borderLeftWidth = e.style.borderRightWidth = e.style.borderTopWidth = e.style.borderBottomWidth = 3;
-        if (s.icon != null)
-        {
-            e.style.backgroundColor = Color.black;
-            e.style.backgroundImage = new StyleBackground(s.icon);
-        }
-        else
-        {
-            e.style.backgroundColor = new Color(1, 1, 1, .08f);
-            e.Add(Text(s.name, Mathf.Max(11, size / 8), Color.white)); // no icon available: show the name
-        }
         return e;
     }
 

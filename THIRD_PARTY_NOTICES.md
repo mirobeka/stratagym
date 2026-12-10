@@ -23,8 +23,10 @@ repository.
 
 ## Stratagem icons
 
-- **Files:** `IconsSvg/*.svg` (105 files) and `Assets/Resources/Icons/*.png`, the 384 x 384 px
-  renderings of the same icons that the app loads.
+- **Files:** `IconsSvg/*.svg` (111 files) and `Assets/Resources/Icons/*.png`, the 384 x 384 px
+  renderings of the same icons that the app loads. `Assets/AppIcon.png`, the icon of the
+  application and of its window, is `IconsSvg/orbital-precision-strike.svg` drawn on a black
+  tile with a yellow border, the way the app shows a chosen stratagem.
 - **Source:** [nvigneux/Helldivers-2-Stratagems-icons-svg](https://github.com/nvigneux/Helldivers-2-Stratagems-icons-svg),
   commit `2fe1d2ceb5397a3b14849afe43a14feb2f21ac58` (2026-10-22). The SVG files are unchanged
   apart from their names: each is renamed to the lower-case, dash-separated name of its

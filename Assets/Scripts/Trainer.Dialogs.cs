@@ -278,9 +278,27 @@ public partial class Trainer
         }
         d.body.Add(tabs);
 
-        if (settingsTab == 0) ControlsTab(d);
-        else if (settingsTab == 1) SoundsTab(d);
-        else AboutTab(d);
+        // All three tabs are laid out, side by side, and only the chosen one is shown and takes input. That makes the
+        // dialog as high as its highest tab needs, so it keeps its size and its place when the player goes from tab to tab.
+        var pages = new VisualElement { style = { flexDirection = FlexDirection.Row } };
+        d.body.Add(pages);
+        VisualElement Page(int tab, Dialog owner)
+        {
+            var page = new VisualElement { style = { width = Length.Percent(100), flexShrink = 0 } };
+            if (tab == 0) ControlsTab(owner, page);
+            else if (tab == 1) SoundsTab(owner, page);
+            else AboutTab(page);
+            return page;
+        }
+        for (int i = 0; i < SettingsTabs.Length; i++)
+        {
+            if (i == settingsTab) continue;
+            var other = Page(i, new Dialog()); // a dialog that is never open: what the cursor could stand on there goes nowhere
+            other.style.visibility = Visibility.Hidden;
+            pages.Add(other);
+        }
+        pathField = null; // the folder field of a tab that is not shown is not the one to type in
+        pages.Insert(0, Page(settingsTab, d));
 
         var hints = HintRow();
         hints.style.marginTop = 20;
@@ -295,10 +313,10 @@ public partial class Trainer
     }
 
     // The controls of practice, for the keyboard and mouse or for a controller: whichever the player touched last.
-    void ControlsTab(Dialog d)
+    void ControlsTab(Dialog d, VisualElement page)
     {
         int set = scheme == 0 ? 0 : 1;
-        d.body.Add(Para(set == 0
+        page.Add(Para(set == 0
             ? "KEYBOARD AND MOUSE.  Press a button on a controller to see its controls instead."
             : "CONTROLLER.  Press a key to see the controls of the keyboard and mouse instead.", 18, Dim));
         for (int i = 0; i < Controls.Rebindable; i++)
@@ -308,7 +326,7 @@ public partial class Trainer
             row.Add(Para(Controls.Labels[i], 22, Color.white));
             row.Add(rebinding != act ? Glyph(act, 34)
                 : Para(set == 0 ? "Press a key or a mouse button...   Esc cancels" : $"Press a button...   {(scheme == 2 ? "Options" : "Menu")} cancels", 20, Accent));
-            d.body.Add(Item(d, row, () =>
+            page.Add(Item(d, row, () =>
             {
                 rebinding = act;
                 controls.Rebind(act, set, () =>
@@ -323,24 +341,24 @@ public partial class Trainer
         var reset = Button(d, "Reset to defaults", () => { controls.Reset(set); BuildSettings(); });
         reset.style.alignSelf = Align.FlexStart;
         reset.style.marginTop = 16;
-        d.body.Add(reset);
+        page.Add(reset);
         var note = Para("These are the controls of practice, the same ones the game has in its own settings. " +
             "Menus and dialogs always take WASD, the arrow keys and the D-pad.", 18, Dim);
         note.style.marginTop = 16;
-        d.body.Add(note);
+        page.Add(note);
     }
 
     // Where the game is, and the import of its sounds.
-    void SoundsTab(Dialog d)
+    void SoundsTab(Dialog d, VisualElement page)
     {
         int sounds = SoundsFound();
-        d.body.Add(Para("Stratagym can play the stratagem sounds and controller haptics of Helldivers 2. They are read from your own " +
+        page.Add(Para("Stratagym can play the stratagem sounds and controller haptics of Helldivers 2. They are read from your own " +
             "installed copy of the game and stay on this computer. Nothing from the game comes with Stratagym.", 20, Color.white));
         var state = Para(sounds == 0
             ? "Not imported: Stratagym beeps and a controller gives plain pulses."
             : $"Imported: {sounds} of {GameSounds.Sum(bank => bank.Value.Count)} sounds and {Haptics.Found(soundDir)} of {Haptics.Wanted} haptic effects.", 20, sounds == 0 ? Dim : Accent);
         state.style.marginTop = 12;
-        d.body.Add(state);
+        page.Add(state);
 
         var row = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center, height = 56, marginTop = 18, paddingLeft = 16, paddingRight = 12 } };
         var label = Para("Helldivers 2 folder", 22, Color.white);
@@ -368,13 +386,13 @@ public partial class Trainer
             if (field == pathField) ApplyPath(); // not when the tab was left while typing: that field is gone
         });
         row.Add(field);
-        d.body.Add(Item(d, row, () =>
+        page.Add(Item(d, row, () =>
         {
             field.focusable = true;
             field.Focus();
         }));
 
-        d.body.Add(pathStatus = Para("", 18, Dim));
+        page.Add(pathStatus = Para("", 18, Dim));
         pathStatus.style.marginTop = 6;
         ShowPathStatus();
 
@@ -385,7 +403,7 @@ public partial class Trainer
         });
         import.style.alignSelf = Align.FlexStart;
         import.style.marginTop = 16;
-        d.body.Add(import);
+        page.Add(import);
     }
 
     // Takes over what is in the folder field: a folder with the game in it is kept for the import, anything else is refused.
@@ -420,13 +438,13 @@ public partial class Trainer
         OpenSettings(1);
     }
 
-    void AboutTab(Dialog d)
+    void AboutTab(VisualElement page)
     {
         void Add(string text, int size, Color color, int gap)
         {
             var label = Para(text, size, color);
             label.style.marginTop = gap;
-            d.body.Add(label);
+            page.Add(label);
         }
         Add($"STRATAGYM {Application.version}", 22, Accent, 0);
         Add("An unofficial fan-made trainer for Helldivers 2 stratagem codes, by FonoLabs. It is not affiliated with, endorsed by or " +
@@ -436,7 +454,7 @@ public partial class Trainer
         Add("Stratagem icons by nvigneux (github.com/nvigneux/Helldivers-2-Stratagems-icons-svg).\n" +
             "Game sound import by filediver (github.com/xypwn/filediver), BSD 3-Clause License; its license text is in the " +
             "StreamingAssets/filediver folder of the app.\n" +
-            "Stratagem codes from hellstrat.com.  Made with Unity.", 18, Color.white, 4);
+            "Stratagem codes from hellstrat.com and helldivers.wiki.gg.  Made with Unity.", 18, Color.white, 4);
         Add("LICENSE", 20, Accent, 16);
         Add("Stratagym's own source code is released under the MIT License. The license does not cover the third-party material " +
             "above or anything belonging to Helldivers 2.", 18, Color.white, 4);
@@ -446,9 +464,10 @@ public partial class Trainer
     // -------------------------------------------------------------- shots
 
     // `-shots <folder>` is the check of the interface, for someone who cannot see or press: it saves a picture of every
-    // screen and dialog to the folder, then goes through Settings, rebinding and one call-in with key and button presses
-    // fed to the Input System as if they came from the devices. What does not react as it should is logged as an error
-    // starting with "Shots:". The player's own controls are put back at the end; nothing else that is saved is touched.
+    // screen and dialog to the folder, the menu at several window sizes, then goes through Settings, rebinding and one
+    // call-in with key and button presses fed to the Input System as if they came from the devices. What does not react
+    // or is not laid out as it should is logged as an error starting with "Shots:". The player's own controls are put
+    // back at the end; nothing else that is saved is touched.
     System.Collections.IEnumerator Shots(string dir)
     {
         Application.runInBackground = true; // the window does not need the focus...
@@ -470,23 +489,85 @@ public partial class Trainer
             RefreshMenu();
             yield return Shot("menu-" + devices[scheme]);
         }
+
+        // the menu at other window sizes: the stratagems have to stay between the loadout above them and the hints below
+        int startWidth = Screen.width, startHeight = Screen.height;
+        foreach (var (w, h) in new[] { (startWidth, startHeight), (startWidth * 3 / 4, startHeight * 3 / 4), (1280, 720), (1500, 700), (1000, 900), (800, 600), (startWidth, startHeight) })
+        {
+            Screen.SetResolution(w, h, FullScreenMode.Windowed);
+            for (int i = 0; i < 60 && (Screen.width != w || Screen.height != h); i++) yield return null;
+            yield return Shot($"menu-{Screen.width}x{Screen.height}");
+            Expect(GridFits(), $"the stratagems to stay inside their part of the menu at {Screen.width}x{Screen.height}");
+            float icons = orderRow.Children().Select(icon => icon.layout.yMax).DefaultIfEmpty(0).Max();
+            Expect(orderRow.layout.height <= icons + 6, $"the row of the loadout to end where its icons do at {Screen.width}x{Screen.height}: it is {orderRow.layout.height:0} high, they need {icons:0}");
+        }
+
+        // switching loadouts: the tiles of a loadout pop in at the same moment, and a switch ends what the one before
+        // it started. Two loadouts of the check's own stand in for the player's, which are put back afterwards.
+        string savedLoadouts = PlayerPrefs.GetString("loadouts", "");
+        int savedCur = cur;
+        var playersLoadouts = loadouts.ToList();
+        loadouts.Clear();
+        loadouts.Add(new Loadout { name = "EVERYTHING", set = strats.Select(s => s.name).ToList() });
+        loadouts.Add(new Loadout { name = "ONE", set = new List<string> { strats[strats.Count - 1].name } });
+        float Size(Strat s) => s.tile.style.scale.value.value.x;
+        cur = 1;
+        SwitchLoadout(0);
+        RefreshMenu();
+        var others = strats.Where(s => s != cursor).ToList();
+        bool together = true, popped = false;
+        for (float until = Time.unscaledTime + .1f; Time.unscaledTime < until;)
+        {
+            yield return null;
+            together &= others.All(s => Mathf.Abs(Size(s) - Size(others[0])) < .001f);
+            popped |= Size(others[0]) > 1.01f;
+        }
+        Expect(popped, "the tiles of a loadout to pop in when it is chosen");
+        Expect(together, "all the tiles of a loadout to pop in at the same moment");
+        SwitchLoadout(1);
+        RefreshMenu();
+        bool still = true;
+        for (float until = Time.unscaledTime + .5f; Time.unscaledTime < until;)
+        {
+            yield return null;
+            still &= strats.Where(s => s != cursor && !On(s)).All(s => Size(s) == 1);
+        }
+        Expect(still, "the tiles of the loadout before to stop moving when another loadout is chosen");
+        yield return Shot("menu-loadout-of-one");
+        loadouts.Clear();
+        loadouts.AddRange(playersLoadouts);
+        cur = savedCur;
+        PlayerPrefs.SetString("loadouts", savedLoadouts);
+        PlayerPrefs.SetInt("cur", savedCur);
+        PlayerPrefs.Save();
+        RefreshMenu();
+
+        // Settings on every tab: the dialog has to stay where it is and as high as it is, whatever the tab holds
+        var settingsAt = new List<Rect>();
+        System.Collections.IEnumerator SettingsShot(string name)
+        {
+            yield return Shot("settings-" + name);
+            settingsAt.Add(settings.panel.worldBound);
+        }
         for (scheme = 0; scheme < 3; scheme++)
         {
             RefreshMenu();
             OpenSettings(0);
-            yield return Shot("settings-controls-" + devices[scheme]);
+            yield return SettingsShot("controls-" + devices[scheme]);
         }
         scheme = 0;
         RefreshMenu();
         OpenSettings(1);
-        yield return Shot("settings-sounds");
+        yield return SettingsShot("sounds");
         typedPath = @"D:\Games\Somewhere else";
         BuildSettings();
-        yield return Shot("settings-sounds-wrong-folder");
+        yield return SettingsShot("sounds-wrong-folder");
         typedPath = null;
         OpenSettings(2);
-        yield return Shot("settings-about");
+        yield return SettingsShot("about");
         CloseSettings();
+        Expect(settingsAt.All(at => Mathf.Abs(at.yMin - settingsAt[0].yMin) < 1 && Mathf.Abs(at.yMax - settingsAt[0].yMax) < 1),
+            "Settings to keep its place and its height from tab to tab: its top and bottom were " + string.Join(", ", settingsAt.Select(at => $"{at.yMin:0} and {at.yMax:0}")));
 
         Message("GAME SOUNDS", SoundsOffer, ("Import now", null), ("Later", null));
         yield return Shot("first-start");
