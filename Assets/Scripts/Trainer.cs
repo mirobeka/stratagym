@@ -770,7 +770,6 @@ public class Trainer : MonoBehaviour
     // ------------------------------------------------- game sound import
 
     // media ids inside the game's sound banks, under the game event that plays them
-    // (the events' names are worked out in Tools/soundbrowser, which also lists every other sound of these banks)
     static readonly Dictionary<string, Dictionary<string, uint>> GameSounds = new Dictionary<string, Dictionary<string, uint>>
     {
         { "foley_player", new Dictionary<string, uint> {
