@@ -83,6 +83,10 @@ public class Trainer : MonoBehaviour
     ScrollView scroll;
     Label cursorLabel, nameLabel, timerLabel, streakLabel, statsLabel;
     AudioSource audioSrc;
+    AudioSource[] hum; // the armed ball's two looping layers
+    Haptics haptics;
+    Gamepad pad; // the pad used last, null while the keyboard is: haptics go there
+    int humId; // goes up whenever the hum starts or stops, so a fade still running leaves the next hum alone
     Strat cursor;
     int cur; // active loadout
     int scheme, promptState = -1; // scheme: 0 keyboard, 1 Xbox pad, 2 PlayStation pad (whichever was used last)
@@ -109,10 +113,24 @@ public class Trainer : MonoBehaviour
         go.SetActive(true);
     }
 
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern System.UIntPtr SetTimer(System.IntPtr window, System.UIntPtr id, uint ms, System.IntPtr callback);
+#endif
+
     void Start()
     {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        // Windows calls a window hung once its thread has not looked at its messages for 5 s, and then blinks a stand-in for
+        // it in the taskbar. This Unity (6000.3.7f1) only looks while something is waiting there, and nothing is while the
+        // player uses just the pad. A timer puts a message there every second: it means nothing, but it keeps Unity looking.
+        SetTimer(System.IntPtr.Zero, System.UIntPtr.Zero, 1000, System.IntPtr.Zero);
+#endif
         audioSrc = GetComponent<AudioSource>();
+        hum = new[] { gameObject.AddComponent<AudioSource>(), gameObject.AddComponent<AudioSource>() };
+        foreach (var h in hum) h.loop = true;
         soundDir = Path.Combine(Path.GetDirectoryName(Application.dataPath), "Sounds");
+        haptics = new Haptics(soundDir);
         foreach (var line in Resources.Load<TextAsset>("stratagems").text.Split('\n'))
         {
             var f = line.Trim().Split('|');
@@ -121,7 +139,7 @@ public class Trainer : MonoBehaviour
             strats.Add(new Strat { cat = f[0], name = f[1], code = f[2], icon = Resources.Load<Texture2D>("Icons/" + slug) });
         }
         cursor = strats[0];
-        if (Gamepad.current != null) scheme = SchemeOf(Gamepad.current);
+        if (Gamepad.current != null) scheme = SchemeOf(pad = Gamepad.current);
 
         requireHold = PlayerPrefs.GetInt("hold", 1) == 1;
         foreach (var line in PlayerPrefs.GetString("loadouts", "").Split('\n'))
@@ -190,14 +208,20 @@ public class Trainer : MonoBehaviour
 
         SetPlaying(false);
 
-        // smoke check: `StratagemWorkout.exe -selftest` jumps into practice and throws one stratagem
+        // smoke check: `StratagemWorkout.exe -selftest` jumps into practice, arms one stratagem and throws it a moment later
         if (System.Environment.GetCommandLineArgs().Contains("-import")) StartImport(); // same as the menu button, for checking a build
         if (System.Environment.GetCommandLineArgs().Contains("-selftest"))
         {
             requireHold = false; // keeps the call-in menu on screen for the check
             SetPlaying(true);
-            armed = true;
-            Throw();
+            // a moment in, when the window is up and a plugged-in pad has its haptics: the check can be heard and felt
+            root.schedule.Execute(() =>
+            {
+                armed = true;
+                Play("complete", 4, 990);
+                Hum(true);
+                root.schedule.Execute(Throw).StartingIn(1500);
+            }).StartingIn(1000);
         }
     }
 
@@ -205,10 +229,12 @@ public class Trainer : MonoBehaviour
     {
         // show hints for whatever the player touched last
         int s = scheme;
-        if (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) s = 0;
+        if (pad != null && !pad.added) pad = null; // unplugged
+        if (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) { s = 0; pad = null; }
         foreach (var g in Gamepad.all)
             if (g.wasUpdatedThisFrame && g.allControls.Any(c => c is ButtonControl b && b.wasPressedThisFrame))
-                s = SchemeOf(g);
+                s = SchemeOf(pad = g);
+        haptics.Update(pad);
         if (s != scheme)
         {
             scheme = s;
@@ -222,6 +248,7 @@ public class Trainer : MonoBehaviour
             importStatus = importTask.Result;
             importTask = null;
             clips.Clear(); // pick up the new files
+            haptics.Reload();
             Debug.Log(importStatus);
             if (!playing) RefreshMenu();
         }
@@ -238,6 +265,13 @@ public class Trainer : MonoBehaviour
         }
     }
 
+    void OnDestroy() => haptics?.Dispose();
+
+    void OnApplicationFocus(bool focus)
+    {
+        if (!focus) haptics?.Stop(); // the hum would go on in the player's hands while they are in another window
+    }
+
     // ---------------------------------------------------------------- menu
 
     bool On(Strat s) => loadouts[cur].set.Contains(s.name);
@@ -245,11 +279,11 @@ public class Trainer : MonoBehaviour
     // the active loadout in its own order
     List<Strat> Pool() => loadouts[cur].set.Select(n => strats.FirstOrDefault(s => s.name == n)).Where(s => s != null).ToList();
 
-    void Toggle(Strat s)
+    void Toggle(Strat s, bool quiet = false)
     {
         var set = loadouts[cur].set;
         if (!set.Remove(s.name)) set.Add(s.name);
-        Play("input1", 660);
+        if (!quiet) Play("select", 3, 660);
         PunchTile(s, .7f);
         Save();
     }
@@ -265,7 +299,7 @@ public class Trainer : MonoBehaviour
     void SwitchLoadout(int index)
     {
         cur = Mathf.Clamp(index, 0, loadouts.Count - 1);
-        Play("open" + Random.Range(1, 4), 520);
+        Play("tab", 3, 520);
         Save();
         int n = 0;
         foreach (var s in strats.Where(On)) PunchTile(s, 1.35f, n++ * .012f); // selected tiles ripple in
@@ -326,17 +360,18 @@ public class Trainer : MonoBehaviour
             if (at >= 0 && to >= 0 && to < order.Count)
             {
                 (order[at], order[to]) = (order[to], order[at]);
-                Play("input1", 660);
+                Play("select", 3, 660);
                 Save();
                 changed = true;
             }
-            else { Flash(Bad, .1f); Play("error", 180); }
+            else { Flash(Bad, .1f); Play("error", 3, 180); }
         }
         if (Pressed(g => g.buttonWest, Key.C))
         {
             var group = strats.Where(s => s.cat == cursor.cat).ToList();
             bool on = !group.All(On);
-            foreach (var s in group.Where(s => On(s) != on)) Toggle(s);
+            foreach (var s in group.Where(s => On(s) != on)) Toggle(s, true);
+            Play("select", 3, 660); // one sound for the whole category, not one per stratagem
             changed = true;
         }
         if (Pressed(g => g.selectButton, Key.Tab)) { requireHold = !requireHold; Save(); changed = true; }
@@ -348,8 +383,8 @@ public class Trainer : MonoBehaviour
 
         if (Pressed(g => g.startButton, Key.Enter))
         {
-            if (strats.Any(On)) SetPlaying(true);
-            else { Flash(Bad); Play("error", 180); }
+            if (strats.Any(On)) { SetPlaying(true); Play("select", 3, 520); }
+            else { Flash(Bad); Play("error", 3, 180); }
         }
     }
 
@@ -398,11 +433,12 @@ public class Trainer : MonoBehaviour
     {
         playing = on;
         audioSrc.Stop();
+        Hum(false);
+        haptics.Stop();
         menu.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
         play.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
         var shown = on ? play : menu;
         Tween(.25f, t => { shown.style.opacity = t; shown.style.translate = new Translate(0, 30 * (1 - t) * (1 - t)); });
-        Play("open" + Random.Range(1, 4), 520);
         if (!on) { RefreshMenu(); return; }
         queue.Clear();
         done = presses = errors = streak = 0;
@@ -478,7 +514,7 @@ public class Trainer : MonoBehaviour
 
     void UpdatePlay()
     {
-        if (Pressed(g => g.buttonEast, Key.Escape)) { SetPlaying(false); return; }
+        if (Pressed(g => g.buttonEast, Key.Escape)) { SetPlaying(false); Play("back", 3, 520); return; }
 
         float now = Time.unscaledTime;
         timerLabel.text = (now - shownAt).ToString("0.00");
@@ -498,9 +534,10 @@ public class Trainer : MonoBehaviour
         if (!requireHold) open = true;
         else if (!Held()) open = false;
         else if (Pressed(g => g.leftShoulder, Key.LeftCtrl)) open = true; // needs a fresh press, holding over from the last one does not count
+        if (wasOpen && !open) Play("close", 3, 0);
         if (open && !wasOpen)
         {
-            Play("open" + Random.Range(1, 4), 520);
+            Play("open", 3, 520);
             for (int i = 0; i < rows.Count; i++) // the list slides in
             {
                 var el = rows[i].el;
@@ -524,12 +561,14 @@ public class Trainer : MonoBehaviour
         if (live.Count > 0 && (called == null || called.s.code == queue[0].code))
         {
             typed = next;
-            Play("input" + Mathf.Min(typed.Length, 8), 660); // the game has one sound per step of the code
+            // the game has one sound per step of the code; the last arrow gets the top one, a stinger and the armed ball's hum
+            Play("input" + (called != null ? 8 : Mathf.Min(typed.Length, 8)), 660);
             foreach (var r in live) Punch(r.arrows[typed.Length - 1], 1.7f);
             if (called != null)
             {
                 armed = true;
-                Play("complete" + Random.Range(1, 5), 990);
+                Play("complete", 4, 990);
+                Hum(true);
                 Flash(Accent, .12f);
             }
         }
@@ -542,7 +581,7 @@ public class Trainer : MonoBehaviour
             arrowRow.schedule.Execute(RefreshList).StartingIn(270);
             streakLabel.style.color = Bad;
             streakLabel.text = called != null ? "WRONG ONE:  " + called.s.name.ToUpperInvariant() : " ";
-            Play("error", 180);
+            Play("error", 3, 180);
             Flash(Bad);
             Tween(.3f, t => arrowRow.style.translate = new Translate(Mathf.Sin(t * 40) * 16 * (1 - t), 0));
         }
@@ -556,8 +595,15 @@ public class Trainer : MonoBehaviour
         streak++;
         total += t;
         best = Mathf.Min(best, t);
-        audioSrc.Stop(); // cut the beacon's charge-up whine
-        Play("throw" + Random.Range(1, 5), 330);
+        int fading = humId; // the ball flies off: its hum drops away with the distance instead of cutting out
+        Tween(.6f, k =>
+        {
+            if (fading != humId) return;
+            foreach (var h in hum) h.volume = (1 - k) * (1 - k);
+            if (k >= 1) Hum(false);
+        });
+        Play("throw", 4, 330);
+        haptics.Stop(); // the game has no haptic for the throw itself, it only ends the armed ball's
         Flash(Accent);
 
         // the thrown icon flies off while the next one slides in
@@ -630,28 +676,62 @@ public class Trainer : MonoBehaviour
 
     // --------------------------------------------------------------- sound
 
-    // WAV files in the Sounds folder next to the exe replace the beeps: input1..8 (per code step), open1..3, complete1..4,
-    // throw1..4 (random), error. "Import game sounds" fills that folder from the player's own Helldivers 2 install.
+    // WAV files in the Sounds folder next to the exe replace the beeps. "Import game sounds" fills that folder from the player's
+    // own Helldivers 2 install with the sounds named in GameSounds; a file without a number covers all variants of its kind.
+    const float Flight = 2.4f; // a thrown ball lands after about this long, and the game cuts the throw sound there
+
+    // how loud the game mixes each kind of sound, in dB against the arrow sounds: the volume offsets on the sound,
+    // on the folders above it and on its busses in the sound banks, added up
+    static readonly Dictionary<string, float> Mix = new Dictionary<string, float>
+    {
+        { "complete", -7 }, { "armed", -9 }, { "throw", -3 }, { "open", -20 }, { "close", -20 },
+        { "select", -27 }, { "tab", -23 }, { "back", -17 },
+    };
+
+    void Play(string kind, int variants, float beepHz) => Play(kind + Random.Range(1, variants + 1), beepHz);
+
     void Play(string name, float beepHz)
     {
-        if (!clips.TryGetValue(name, out var clip))
-        {
-            clip = LoadWav(Path.Combine(soundDir, name + ".wav"), name.StartsWith("throw") ? 2.4f : 0); // the beacon beeps for 6 s in the game
-            if (clip == null) clip = LoadWav(Path.Combine(soundDir, name.TrimEnd("0123456789".ToCharArray()) + ".wav"), 0); // unnumbered file covers all variants
-            if (clip == null)
-            {
-                const int rate = 44100, n = rate / 12;
-                var data = new float[n];
-                for (int i = 0; i < n; i++) data[i] = Mathf.Sin(2 * Mathf.PI * beepHz * i / rate) * (1 - i / (float)n) * .5f;
-                clip = AudioClip.Create(name, n, 1, rate, false);
-                clip.SetData(data, 0);
-            }
-            clips[name] = clip;
-        }
-        audioSrc.PlayOneShot(clip, .6f);
+        var clip = Clip(name, beepHz);
+        if (clip != null) audioSrc.PlayOneShot(clip);
+        haptics.Play(name.TrimEnd("0123456789".ToCharArray())); // the haptic of the same kind, if there is one
     }
 
-    static AudioClip LoadWav(string path, float maxSeconds)
+    // beepHz 0: no stand-in beep, the sound is simply left out when the game's file is not there
+    AudioClip Clip(string name, float beepHz)
+    {
+        if (clips.TryGetValue(name, out var clip)) return clip;
+        string kind = name.TrimEnd("0123456789".ToCharArray());
+        Mix.TryGetValue(kind, out float db);
+        float gain = Mathf.Pow(10, db / 20), cut = kind == "throw" ? Flight : 0;
+        clip = LoadWav(Path.Combine(soundDir, name + ".wav"), cut, gain);
+        if (clip == null) clip = LoadWav(Path.Combine(soundDir, kind + ".wav"), cut, gain);
+        if (clip == null && beepHz > 0)
+        {
+            const int rate = 44100, n = rate / 12;
+            var data = new float[n];
+            for (int i = 0; i < n; i++) data[i] = Mathf.Sin(2 * Mathf.PI * beepHz * i / rate) * (1 - i / (float)n) * .3f;
+            clip = AudioClip.Create(name, n, 1, rate, false);
+            clip.SetData(data, 0);
+        }
+        return clips[name] = clip;
+    }
+
+    // the armed ball hums from the moment the code is complete until it is thrown
+    void Hum(bool on)
+    {
+        humId++;
+        for (int i = 0; i < hum.Length; i++)
+        {
+            hum[i].Stop();
+            hum[i].clip = on ? Clip("armed" + (i + 1), 0) : null;
+            hum[i].volume = 1;
+            if (hum[i].clip != null) hum[i].Play();
+        }
+        if (on) haptics.Play("armed", true);
+    }
+
+    static AudioClip LoadWav(string path, float maxSeconds, float gain)
     {
         if (!File.Exists(path)) return null;
         var b = File.ReadAllBytes(path);
@@ -678,7 +758,7 @@ public class Trainer : MonoBehaviour
         var samples = new float[frames * channels];
         for (int i = 0; i < samples.Length; i++)
         {
-            float v = System.BitConverter.ToInt16(b, dataAt + i * 2) / 32768f;
+            float v = System.BitConverter.ToInt16(b, dataAt + i * 2) / 32768f * gain;
             int left = frames - i / channels;
             samples[i] = left < fade ? v * left / fade : v;
         }
@@ -689,14 +769,31 @@ public class Trainer : MonoBehaviour
 
     // ------------------------------------------------- game sound import
 
-    // media ids inside the game's foley_player sound bank
-    static readonly Dictionary<string, uint> GameSounds = new Dictionary<string, uint>
+    // media ids inside the game's sound banks, under the game event that plays them
+    // (the events' names are worked out in Tools/soundbrowser, which also lists every other sound of these banks)
+    static readonly Dictionary<string, Dictionary<string, uint>> GameSounds = new Dictionary<string, Dictionary<string, uint>>
     {
-        { "input1", 288557781 }, { "input2", 823967616 }, { "input3", 994874312 }, { "input4", 1028354474 },
-        { "input5", 936209903 }, { "input6", 989483627 }, { "input7", 915417228 }, { "input8", 965247493 },
-        { "open1", 915401868 }, { "open2", 926662874 }, { "open3", 655537164 },
-        { "complete1", 677035305 }, { "complete2", 840653805 }, { "complete3", 432876811 }, { "complete4", 208330694 },
-        { "throw1", 1037098568 }, { "throw2", 193834665 }, { "throw3", 669273335 }, { "throw4", 393835763 },
+        { "foley_player", new Dictionary<string, uint> {
+            // strat_stratagem_ball_input_correct: one per step of the code, steps past the 8th reuse the last
+            { "input1", 288557781 }, { "input2", 823967616 }, { "input3", 994874312 }, { "input4", 1028354474 },
+            { "input5", 936209903 }, { "input6", 989483627 }, { "input7", 915417228 }, { "input8", 965247493 },
+            // strat_stratagem_ball_input_incorrect
+            { "error1", 915401868 }, { "error2", 926662874 }, { "error3", 655537164 },
+            // strat_stratagem_ball_input_complete: input8, one of the stingers and both looping layers, all at once
+            { "complete1", 677035305 }, { "complete2", 840653805 }, { "complete3", 432876811 }, { "complete4", 208330694 },
+            { "armed1", 316881483 }, { "armed2", 191643849 },
+            // strat_stratagem_ball_throw
+            { "throw1", 1037098568 }, { "throw2", 193834665 }, { "throw3", 669273335 }, { "throw4", 393835763 },
+        } },
+        { "ui_mission", new Dictionary<string, uint> {
+            // hud_strat_menu_open, hud_strat_menu_close
+            { "open1", 900482144 }, { "open2", 698394233 }, { "open3", 498150265 },
+            { "close1", 1033620455 }, { "close2", 948171686 }, { "close3", 540871928 },
+            // ui_generic_select, ui_generic_tab, ui_generic_back: for this app's own menu
+            { "select1", 1060483749 }, { "select2", 1024076362 }, { "select3", 835765185 },
+            { "tab1", 161172667 }, { "tab2", 757002905 }, { "tab3", 296085270 },
+            { "back1", 831112192 }, { "back2", 1066191662 }, { "back3", 121837391 },
+        } },
     };
 
     void StartImport()
@@ -708,7 +805,7 @@ public class Trainer : MonoBehaviour
         importTask = Task.Run(() => Import(filediver, temp, dest));
     }
 
-    // Runs off the main thread: has filediver extract one sound bank from the player's own install and keeps the sounds we use.
+    // Runs off the main thread: has filediver extract the sound banks from the player's own install and keeps the sounds we use.
     static string Import(string filediver, string temp, string dest)
     {
         try
@@ -717,27 +814,32 @@ public class Trainer : MonoBehaviour
             if (game == null) return "Helldivers 2 was not found in your Steam libraries.";
             if (!File.Exists(filediver)) return "filediver.exe is missing from the app folder.";
 
-            var start = new System.Diagnostics.ProcessStartInfo(filediver,
-                $"--gamedir \"{game}\" -o \"{temp}\" -i \"content/audio/foley_player.wwise_bank\" --audio-format wav")
-            { UseShellExecute = false, CreateNoWindow = true };
-            using (var process = System.Diagnostics.Process.Start(start)) process.WaitForExit();
-
-            string source = Path.Combine(temp, "content", "audio", "foley_player.bnk.dir");
-            Directory.CreateDirectory(dest);
-            int found = 0;
-            foreach (var sound in GameSounds)
+            foreach (string format in new[] { "wav", "wwise" }) // the sounds, then the banks as they are: the haptic presets are in there
             {
-                string file = Path.Combine(source, sound.Value + ".wav");
-                if (!File.Exists(file)) continue;
-                File.Copy(file, Path.Combine(dest, sound.Key + ".wav"), true);
-                found++;
+                var start = new System.Diagnostics.ProcessStartInfo(filediver,
+                    $"--gamedir \"{game}\" -o \"{temp}\" -i \"content/audio/{{{string.Join(",", GameSounds.Keys)}}}.wwise_bank\" --audio-format {format}")
+                { UseShellExecute = false, CreateNoWindow = true };
+                using (var process = System.Diagnostics.Process.Start(start)) process.WaitForExit();
             }
+
+            Directory.CreateDirectory(dest);
+            int found = 0, wanted = GameSounds.Sum(bank => bank.Value.Count);
+            foreach (var bank in GameSounds)
+                foreach (var sound in bank.Value)
+                {
+                    string file = Path.Combine(temp, "content", "audio", bank.Key + ".bnk.dir", sound.Value + ".wav");
+                    if (!File.Exists(file)) continue;
+                    File.Copy(file, Path.Combine(dest, sound.Key + ".wav"), true);
+                    found++;
+                }
+            int effects = GameSounds.Keys.Sum(bank => Haptics.Import(Path.Combine(temp, "content", "audio", bank + ".bnk"), bank, dest));
             if (Directory.Exists(temp)) Directory.Delete(temp, true);
 
-            if (found == GameSounds.Count) return $"Imported {found} sounds from the game.";
+            string felt = effects == Haptics.Wanted ? $"{effects} haptic effects" : $"{effects} of {Haptics.Wanted} haptic effects";
+            if (found == wanted) return $"Imported {found} sounds and {felt} from the game.";
             return found == 0
                 ? "Could not read the game's sounds (filediver may need an update for this game version)."
-                : $"Imported {found} of {GameSounds.Count} sounds, the rest were not found (changed by a game update?).";
+                : $"Imported {found} of {wanted} sounds and {felt}, the rest were not found (changed by a game update?).";
         }
         catch (System.Exception e) { return "Import failed: " + e.Message; }
     }
