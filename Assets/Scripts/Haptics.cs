@@ -226,6 +226,9 @@ public class Haptics : IDisposable
 
     public static int Wanted => GameHaptics.Sum(bank => bank.Value.Count);
 
+    // how many kinds have their presets in the Sounds folder
+    public static int Found(string dir) => GameHaptics.Values.SelectMany(bank => bank.Keys).Count(kind => File.Exists(Path.Combine(dir, kind + ".haptic")));
+
     // Copies the presets named in GameHaptics out of one of the game's sound banks (as extracted by filediver) into
     // <kind>.haptic files; returns how many kinds it found. A bank is a row of sections; its HIRC section lists every
     // object as type, size, id, payload, and a plug-in's settings object holds the plug-in id, a size and the preset.

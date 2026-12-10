@@ -79,6 +79,22 @@ Publishing without a license.
 **Consequences:** Code copied from elsewhere must be MIT-compatible and gets an entry in
 `THIRD_PARTY_NOTICES.md`.
 
+### D-007: The interface is built with Unity's own UI Toolkit and Input System; no Asset Store packages
+**Date:** 2026-12-10 · **Status:** active
+
+**Decision:** Screens, dialogs and the remapping of controls are written in the project with
+what Unity ships: UI Toolkit and the Input System package. Nothing bought on the Asset Store is
+added to the project.
+**Why:** The repository is public and its code is MIT (D-004). The Asset Store license does not
+allow publishing a package's files in a public repository, and leaving them out would mean
+that nobody but Miro could build the project.
+**Rejected alternatives:** The purchased interface and input packages Miro uses in other
+projects, offered for the interface rework of 2026-12-10: quicker to start with, but not
+publishable.
+**Consequences:** A missing piece of interface is written here (`Assets/Scripts/Trainer.cs`,
+`Trainer.Dialogs.cs`, `Controls.cs`). Third-party code under a license that allows
+redistribution stays possible under the rule of D-004.
+
 ---
 
 ## Audio and haptics
@@ -119,3 +135,40 @@ against the arrow sounds.
 `GameSounds`. Deliberate departures from the game: the hum of the armed ball fades out over
 0.6 s at the throw instead of lasting until the ball lands, and switching a whole category
 plays one sound instead of one per stratagem.
+
+---
+
+## Interface and controls
+
+### D-008: Practice counts only the controls the player has bound; menus keep fixed keys
+**Date:** 2026-12-10 · **Status:** active
+
+**Decision:** The six controls of practice (Up, Down, Left, Right, Stratagem menu, Throw) can
+be rebound in Settings, one binding each for the keyboard and mouse and one for a controller,
+starting from the game's defaults (W/A/S/D, Left Ctrl, left mouse button; D-pad, LB, RT). In
+practice nothing else counts. Moving around the menu and the dialogs cannot be rebound and
+always takes WASD, the arrow keys and the D-pad; the app's other buttons are fixed as well.
+**Why:** The app used to take WASD and the arrow keys at the same time. Miro wants that left to
+the player, on a controller too: the game accepts a code only on the keys set in its options,
+so practice should run on the same keys the player uses there.
+**Rejected alternatives:** Several keys per direction accepted automatically (the behaviour
+until now). Rebinding the app's own buttons as well: there is nothing to train on them, and a
+bad binding could lock the player out of Settings.
+**Consequences:** Binding a control that another control of practice already has swaps the
+two. Changes are kept in `PlayerPrefs` ("binds"), "Reset to defaults" goes back to the game's.
+Space no longer throws by default. Hints and prompts draw what is actually bound. A new control
+of practice goes among the first `Controls.Rebindable` entries of `Act` in
+`Assets/Scripts/Controls.cs`.
+
+### D-009: The "Hold to input" option is removed; the call-in menu always needs its button held
+**Date:** 2026-12-10 · **Status:** active
+
+**Decision:** The "Hold to input" switch (Tab / View) is gone from the menu, the saved
+settings and the README. A code can be entered only while the Stratagem menu control is held,
+which is the game's default.
+**Why:** With the switch off the call-in menu stayed open and the player only entered the
+codes. Miro did not know what the switch was for and asked for it to be removed; holding the
+button while entering a code is part of what is being trained.
+**Consequences:** The freed button opens Settings (Esc / View). The value "hold" saved by older
+versions is ignored. If a mode without holding is wanted again, it belongs to the controls in
+Settings (D-008), not to a switch in the menu.

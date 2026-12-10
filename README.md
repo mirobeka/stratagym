@@ -15,8 +15,9 @@ affiliated with or endorsed by Arrowhead Game Studios or Sony Interactive Entert
   code and throw. Every call-in is timed; the app shows your streak, average and best time,
   accuracy and mistakes. A wrong arrow, or the code of a different stratagem than the one asked
   for, counts as a mistake and resets the code.
-- **Keyboard, Xbox and PlayStation controllers.** The hints at the bottom of the screen show
-  the controls of whatever you touched last.
+- **Keyboard, Xbox and PlayStation controllers.** The hints on the screen show the controls of
+  whatever you touched last. The controls of practice start as the game's own defaults and can
+  be changed in Settings, separately for the keyboard and mouse and for a controller.
 - **Sounds and haptics from your own copy of the game.** See the next section.
 
 ## Game sounds and haptics
@@ -24,10 +25,14 @@ affiliated with or endorsed by Arrowhead Game Studios or Sony Interactive Entert
 Nothing from Helldivers 2 is included in this repository or in a build. Out of the box the app
 beeps and a controller gives plain pulses.
 
-If Helldivers 2 is installed through Steam on the same PC, **Import game sounds** in the loadout
-menu reads the stratagem sounds and the controller haptic presets from your install and saves
-them to the `Sounds` folder next to the app. It can take a minute and is needed only once. The
-imported files stay on your computer; do not share them.
+If Helldivers 2 is installed on the same PC, the app can read the stratagem sounds and the
+controller haptic presets from your install and save them to the `Sounds` folder next to the
+app. It offers to do that on the first start, and **Settings > Game sounds** does it at any
+time. The import takes about half a minute and is needed only once. The imported files stay on
+your computer; do not share them.
+
+The game is looked for in your Steam libraries. If it is installed somewhere else, type or
+paste its folder in **Settings > Game sounds**, or drop the folder on the app's window.
 
 The import is done by [filediver](https://github.com/xypwn/filediver), which is bundled with
 the app. After a game update it can fail until a filediver release supports the new version.
@@ -51,20 +56,23 @@ Loadout menu:
 | Previous or next loadout | Q, E | LB, RB / L1, R1 |
 | New loadout | N | Y / Triangle |
 | Delete loadout | Delete | R3 |
-| Hold to input, on or off | Tab | View / Create |
-| Import game sounds | I | L3 |
+| Settings | Esc | View / Create |
 | Begin | Enter | Menu / Options |
 
-Practice:
+The mouse works too: click a stratagem, a loadout or a hint.
 
-| Action | Keyboard | Controller |
+Practice, with the defaults, which are the game's:
+
+| Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
 | Open the call-in menu (hold) | Left Ctrl | LB / L1 |
-| Enter the code | WASD or arrow keys | D-pad |
-| Throw | Space or left mouse button | RT / R2 |
+| Enter the code | W, A, S, D | D-pad |
+| Throw | Left mouse button | RT / R2 |
 | Back to the loadout menu | Esc | B / Circle |
 
-With "Hold to input" off the call-in menu stays open and you only enter the codes.
+The first three rows can be changed in **Settings > Controls**; in practice only what is set
+there counts. Settings shows the controls of the device you touched last. Choose a control and
+press the new key or button; if another control had it, the two swap.
 
 ## Building
 
@@ -76,8 +84,8 @@ With "Hold to input" off the call-in menu stays open and you only enter the code
    Unity.exe -batchmode -quit -projectPath <repo> -buildWindows64Player "<repo>\Builds\Stratagym.exe" -logFile <log>
    ```
 
-The whole app is four scripts in `Assets/Scripts`; the scene is empty and the app builds its
-interface in code. The stratagem list is `Assets/Resources/stratagems.txt`, one line per
+The whole app is a handful of scripts in `Assets/Scripts`; the scene is empty and the app builds
+its interface in code. The stratagem list is `Assets/Resources/stratagems.txt`, one line per
 stratagem: `Category|Name|Code`, the code written with the letters U, D, L and R. An icon is
 optional: a PNG in `Assets/Resources/Icons` named after the stratagem in lower case with dashes
 (`Eagle 500kg Bomb` is `eagle-500kg-bomb.png`); without one the app shows the name.
