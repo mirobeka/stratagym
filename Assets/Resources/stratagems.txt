@@ -1,4 +1,4 @@
-# Category|Name|Code (U D L R). Icon = Resources/Icons/<slug of name>.svg (optional).
+# Category|Name|Code (U D L R). Icon = Resources/Icons/<slug of name>.png (optional).
 # Codes taken from https://hellstrat.com/helldivers-2-stratagem-list
 Mission|Resupply|DDUR
 Mission|Reinforce|UDRLU

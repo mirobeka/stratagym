@@ -1,12 +1,50 @@
-/Library/
-/Temp/
-/Obj/
-/Build/
-/Logs/
-/UserSettings/
-/.vs/
+# Unity (based on https://github.com/github/gitignore/blob/main/Unity.gitignore)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+*.log
+sysinfo.txt
+
+# Generated solution and project files, IDE caches
+.vs/
+.utmp/
 *.csproj
 *.sln
 *.slnx
-/SoundBrowser/
-/Builds/
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Game-derived files are never committed (DECISIONS.md D-001). "Import game sounds" writes the
+# player's own Helldivers 2 sounds and haptic presets to <repo>/Sounds when run in the Editor
+# and to <build>/Sounds in a build.
+/Sounds/
+*.bnk
+*.wem
+*.haptic
+
+# Claude Code: per-machine settings and worktrees
+.claude/settings.local.json
+.claude/worktrees/
+
+# Secrets and OS files
+.env
+Thumbs.db
+[Dd]esktop.ini
+.DS_Store
