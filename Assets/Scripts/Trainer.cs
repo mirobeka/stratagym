@@ -159,7 +159,7 @@ public class Trainer : MonoBehaviour
 
         // --- menu
         menu = new VisualElement { style = { flexGrow = 1 } };
-        menu.Add(Text("STRATAGEM WORKOUT", 40, Accent));
+        menu.Add(Text("STRATAGYM", 40, Accent));
         menu.Add(loadoutRow = new VisualElement { style = { flexDirection = FlexDirection.Row, flexWrap = Wrap.Wrap, justifyContent = Justify.Center, marginTop = 10 } });
         menu.Add(orderRow = new VisualElement { style = { flexDirection = FlexDirection.Row, flexWrap = Wrap.Wrap, justifyContent = Justify.Center, minHeight = 30 } });
         scroll = new ScrollView(ScrollViewMode.Vertical) { style = { flexGrow = 1 }, horizontalScrollerVisibility = ScrollerVisibility.Hidden };
@@ -208,7 +208,7 @@ public class Trainer : MonoBehaviour
 
         SetPlaying(false);
 
-        // smoke check: `StratagemWorkout.exe -selftest` jumps into practice, arms one stratagem and throws it a moment later
+        // smoke check: `Stratagym.exe -selftest` jumps into practice, arms one stratagem and throws it a moment later
         if (System.Environment.GetCommandLineArgs().Contains("-import")) StartImport(); // same as the menu button, for checking a build
         if (System.Environment.GetCommandLineArgs().Contains("-selftest"))
         {
