@@ -479,3 +479,31 @@ field of the loadout's line in `PlayerPrefs` ("loadouts") and is kept as soon as
 also when the dialog is then cancelled. "Again" in the summary starts a mission of the same
 length without asking. That the length is kept per loadout, the list of lengths and the exact
 count are the agent's choices, not Miro's words.
+
+---
+
+## Distribution
+
+### D-024: Releases are a zip on GitHub Releases, built from the tagged commit
+**Date:** 2026-12-11 · **Status:** active
+
+**Decision:** The app is distributed as a zip attached to a release of the GitHub repository,
+which Miro made public that day. `tools/release.ps1` makes it: it builds an export of the commit
+HEAD points to, not the working folder, and publishes the zip under the tag `v<version>` on that
+commit.
+**Why:** The repository is the project's public face and where its notices send a rights
+holder; a release there costs nothing more and ties a download to its source. Building an
+export keeps out whatever git does not track: Miro's own `Builds\` folder holds 172 MB of
+imported game audio, which a zip of that folder would have passed on (D-001).
+**Rejected alternatives:** itch.io, discussed as a second place for the same zip, for players
+who look for such a tool themselves: not decided, GitHub comes first. A release whose tag points
+to an older commit than the one built (possible while `main` was not pushed): the public source
+would not be the app in the zip.
+**Consequences:** The version is `bundleVersion` of the Player Settings, which the app shows in
+Settings > About; the first release is 1.0 by Miro's choice, and a new one means raising it. The
+zip holds one folder, `Stratagym`, without a version in its name, so that extracting over an
+older version keeps the `Sounds` folder. The script stops on a sound file, FFmpeg or a filediver
+that `THIRD_PARTY_NOTICES.md` does not record. The exe is not signed: Windows SmartScreen warns
+at the first start, and the release text, which is the agent's wording, says so. The agent's
+advice for itch.io, not a decision: no payments there (fan project; a free ElevenLabs plan
+allows non-commercial use only, D-023).

@@ -142,6 +142,18 @@ There are no automated tests; a change is checked by compiling, building and the
   `Library\Bee` and `Library\ilpp.pid` in the copy, and build the copy. Bee holds absolute paths
   of the original and fails the build; the pid file makes the batch build stop the helper
   process of the open Editor.
+- **Release:** `pwsh tools\release.ps1` builds the last commit, not the working folder: it
+  exports HEAD to `%TEMP%\stratagym-release` and builds that copy as described above, so the
+  Editor may stay open and a file git does not track cannot get in. It removes the folders Unity
+  marks as not to ship, adds `LICENSE`, `THIRD_PARTY_NOTICES.md` and `README.md`, zips the
+  result as `Builds\Stratagym-<version>-win64.zip` (one folder, `Stratagym`) and publishes it
+  with `gh` as the release `v<version>`. It refuses to upload while something is uncommitted or
+  the commit is not on GitHub, and stops if the build holds a sound file, FFmpeg, or a filediver
+  other than the one recorded in `THIRD_PARTY_NOTICES.md`. The version is `bundleVersion` of
+  Project Settings > Player, which Settings > About shows: raise it and commit before a release.
+  `-SkipUpload` stops after the zip (about 90 s in all), `-Draft` leaves the release unpublished,
+  `-Notes "..."` puts a text on top of the release text. Never zip `Builds\` by hand: it holds
+  the imported game sounds of Miro's own copy (D-001).
 - **Fast compile check without Unity** (about 10 s): copy `Assembly-CSharp.csproj` outside the
   repo, add new `.cs` files as absolute `<Compile Include>` items, make the relative
   `<HintPath>`s absolute, drop the `<Analyzer>` and `<None>` items, `dotnet build`. The generated
