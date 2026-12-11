@@ -208,6 +208,10 @@ try {
     $megabytes = [math]::Round((Get-Item $zip).Length / 1MB)
     Write-Host "   $files files, $megabytes MB: $zip"
 
+    # The copy of the project is 2 GB with its Library and has done its work. The build itself
+    # and Unity's log stay in the temporary folder until the next run.
+    Remove-Item $src -Recurse -Force -ErrorAction SilentlyContinue
+
     if ($SkipUpload) {
         Write-Host 'Not sent to GitHub (-SkipUpload).'
         return
