@@ -12,7 +12,7 @@ conversations of the first two days of the project.
 ## Licensing and game content
 
 ### D-001: Nothing from the game is committed or shipped; game data comes from the player's own install
-**Date:** 2026-12-09 · **Status:** active
+**Date:** 2026-12-09 · **Status:** active; since D-023 the default sounds are the app's own, and a beep is left only for a kind without a file
 
 **Decision:** The repository and the builds contain no file from Helldivers 2. The game's
 sounds and controller haptic presets are read from the player's own installed copy when the
@@ -110,6 +110,31 @@ go. It is a stratagem icon, not the game's logo or key art, which stay out of th
 new picture is rendered from the SVG again; the import settings in its `.meta` keep it
 uncompressed.
 
+### D-021: Controller buttons are shown as pictures from Kenney's Input Prompts (CC0)
+**Date:** 2026-12-11 · **Status:** active
+
+**Decision:** Whatever the app shows of a controller is a picture, never a name in text: in the
+hints, the prompts of practice and Settings. The pictures are 58 files of Kenney's "Input
+Prompts" 1.5a, copied unchanged into `Assets/Resources/Glyphs/`: Xbox and PlayStation, with the
+DualSense and the PlayStation controllers before it each having their own Create or Share,
+Options and touchpad. Keys and mouse buttons stay key caps drawn in code.
+**Why:** Miro: use icons for all controller elements; do not write "Touchpad", show its icon.
+Until now the app drew the D-pad and the face buttons itself and wrote every other control as
+text on a cap. The pack is released under CC0, so it can be kept in a public repository and
+shipped in a build.
+**Rejected alternatives:** Official glyphs: no platform holder offers a set that anyone may
+use (looked for on 2026-12-11; Sony's come with its developer programme, Microsoft publishes
+naming rules but no glyph download with terms of use). Drawing every control in code: a touchpad
+or a stick pushed one way does not come out well that way. Pictures for keys too: a cap shows
+the letter of the player's own keyboard layout, a picture cannot.
+**Consequences:** Third-party material: `THIRD_PARTY_NOTICES.md` has the version, the source and
+the SHA-256 of the archive, and the README and Settings > About credit Kenney, which the license
+does not ask for. CC0 covers the drawings; the button names and symbols stay trademarks of Sony
+and Microsoft and are used only to say which button to press. A control without a picture
+(`PadGlyphs` in `Assets/Scripts/Trainer.cs`) shows its name on a cap. The import settings in the
+`.meta` files are not Unity's defaults: mipmaps and no compression, for clean edges at a third
+of the size.
+
 ---
 
 ## Audio and haptics
@@ -151,12 +176,70 @@ against the arrow sounds.
 0.6 s at the throw instead of lasting until the ball lands, and switching a whole category
 plays one sound instead of one per stratagem.
 
+### D-012: The game's music plays in the menu and in practice, imported like the sounds
+**Date:** 2026-12-10 · **Status:** active
+
+**Decision:** "Import game sounds" also brings two pieces of the game's music from the player's
+install (D-001). The loadout menu plays what the game event `music_menu_loop_play` plays, the
+game's menu music; practice plays `music_loadout_enter`, the music of choosing stratagems
+before a drop. `Assets/Scripts/Music.cs` plays each the way the game does: the event's playlist
+of recordings, every one started so that its entry cue falls on the exit cue of the one before,
+the lead-in over the tail. The volumes are the game's mix against the arrow sounds, as in D-006
+(-6.5 dB and -13 dB).
+**Why:** Miro asked for music: the menu's in the menu and, in practice, "something more
+dramatic but not ultra action". The loadout screen is the moment of the game the app trains,
+and its music is neither the calm of the menu nor battle music. The agent cannot hear: the
+pieces were chosen by the names and the structure of the game's music events. Checked by
+recording the PC's output: both pieces match the playlist to the sample and at the intended
+level. Whether the choice sounds right is Miro's to say.
+**Rejected alternatives:** Battle music (layers that follow the intensity of a fight: too much
+action). The theme of the hellpod launch (plays once, does not loop). Music shipped with the
+app or made for it (D-001, and it would not be the game's). The calmer variant of the same
+screen (the switch value `bridge_hellpod_map`) is the one to try if this one is too much.
+**Consequences:** The import adds 17 recordings, about 160 MB in the `Sounds` folder, and the
+app holds them decoded in memory, about 250 MB (a `// ponytail:` in `Music.cs` names the way
+out). Without the import there is no music. Departures from the game: when the screen changes,
+the old piece fades out over 2 s and the new one starts from its beginning, and the
+four-channel recordings are mixed down to stereo. The player's setting (Settings > Game sounds)
+is the music on or off, kept in `PlayerPrefs` ("musicOn"); while it is off nothing is loaded.
+There is no volume setting: Miro wants only on and off (2026-12-11), so the music always plays
+at the game's own level. Another piece is a row of segments in `Music.cs`: media ids and cue
+times from the game's music banks.
+
+### D-023: The app has sound effects of its own, generated with ElevenLabs
+**Date:** 2026-12-11 · **Status:** active
+
+**Decision:** While the game's sounds are not imported, the app plays sound effects of its own
+instead of beeps. Miro generates them with the ElevenLabs sound effects generator. The files are
+in `Assets/Resources/Sfx/`, named like the game's sounds (`select1.wav`), and are committed
+with the rest of the app. Imported game sounds still come first, and a beep is left for a kind
+that has no file.
+**Why:** Miro: the default beeps are terrible. Miro wants the files in the repository; he gave
+no reason, the plain one being that a clone then builds the app a player gets.
+**Rejected alternatives:** Keeping the files out of the repository, ignored by git and only in
+builds made on Miro's machine. The agent proposed that after reading the ElevenCreative Terms
+(Exhibit 4, last updated 2026-10-09, read on 2026-12-11): generated sound effects may be used
+combined with other material, but not distributed "on a standalone basis", as "isolated audio
+files or samples" or in a collection of sounds, on any plan. The text does not say what the
+files of an app in its public repository are. Miro decided to commit them and accepts that
+risk. A CC0 sound pack: not looked at, Miro chose to generate; it is the way out if the files
+ever have to leave the repository.
+**Consequences:** The sounds are not under the MIT license and are not offered apart from the
+app; `THIRD_PARTY_NOTICES.md` says so, and it, the README and Settings > About name ElevenLabs,
+which a free plan requires (a free plan also allows non-commercial use only). A file goes in as
+generated: the app cuts the silence around it and sets its level, the one the game's sounds of
+that kind have (`OwnLevel` in `Assets/Scripts/Trainer.cs`). The variants of a kind are its
+files, played with a small random change of pitch and volume; `input` is one note played up a
+scale. "Beeps are the default" of D-001 no longer holds. On 2026-12-11 `complete1` and `throw1`
+are stand-ins made by the agent, the first put together from `input`, the second filtered
+noise and nothing of ElevenLabs, and the hum of the armed ball has no sound of its own.
+
 ---
 
 ## Interface and controls
 
 ### D-008: Practice counts only the controls the player has bound; menus keep fixed keys
-**Date:** 2026-12-10 · **Status:** active
+**Date:** 2026-12-10 · **Status:** active, changed twice: D-014 adds the left stick to the keys of the menus, and D-019 gives every direction the game's default next to the player's own, so "nothing else counts" no longer holds for the directions
 
 **Decision:** The six controls of practice (Up, Down, Left, Right, Stratagem menu, Throw) can
 be rebound in Settings, one binding each for the keyboard and mouse and one for a controller,
@@ -176,7 +259,7 @@ of practice goes among the first `Controls.Rebindable` entries of `Act` in
 `Assets/Scripts/Controls.cs`.
 
 ### D-009: The "Hold to input" option is removed; the call-in menu always needs its button held
-**Date:** 2026-12-10 · **Status:** active
+**Date:** 2026-12-10 · **Status:** superseded by D-016 (holding is the default input type of the control, no longer the only one; the switch in the menu stays removed)
 
 **Decision:** The "Hold to input" switch (Tab / View) is gone from the menu, the saved
 settings and the README. A code can be entered only while the Stratagem menu control is held,
@@ -207,3 +290,192 @@ from helldivers.wiki.gg on 2026-12-10; that "Link Hellpods to Destroyer" is the 
 "Reinforcement Pods" is a guess from the identical code. Tactical Video Camera stays in the
 list and appears once it has an icon. A name in a saved loadout that the app does not list is
 dropped when it starts.
+
+### D-013: In a loadout larger than the game's call-in menu, a thrown stratagem leaves the menu
+**Date:** 2026-12-10 · **Status:** active
+
+**Decision:** In practice with a loadout of more than 12 stratagems (`GameSized` in
+`Assets/Scripts/Trainer.cs`) a stratagem disappears from the call-in menu once it is thrown,
+and all of them come back when every one has had its turn. A loadout of up to 12 keeps its
+whole menu all the time.
+**Why:** Miro asked to hide the ones already done in the loadout with everything in it: with a
+hundred rows on the screen the menu then shows what is still to come and gets easier to read as
+the round goes on. A small loadout is practised the way the game shows it, and there nothing
+leaves the menu.
+**Rejected alternatives:** Hiding in every loadout: a loadout of four would shrink to one row
+and stop looking like the game's menu. A switch for it in Settings: nobody asked for one.
+**Consequences:** The limit of 12 is the one the app already had for "game-sized" loadouts,
+which get the larger rows; that the game's menu never holds more is the agent's estimate, not
+something Miro set. The menu is laid out again after every throw, so its rows move up and grow
+as it empties.
+
+### D-014: The left stick moves around the menus too
+**Date:** 2026-12-10 · **Status:** active; "Practice is unchanged" is replaced by D-019, where the left stick is what the player's own directions start on
+
+**Decision:** Moving around the menu and the dialogs also takes the left stick of a controller,
+next to WASD, the arrow keys and the D-pad. Practice is unchanged: a stick counts there only if
+the player has given its directions to the controls in Settings.
+**Why:** Miro asked for thumbstick support. Binding a stick direction to a control of practice
+already worked (D-008); what was missing was the menu, which a player who enters codes on the
+stick could not move in without changing their grip.
+**Consequences:** This changes one sentence of D-008 ("always takes WASD, the arrow keys and
+the D-pad"); the rest of D-008 stands, and these keys still cannot be rebound. The stick is
+read as one of four directions from half way out and keeps its direction until it comes most
+of the way back (`StickDir` in `Assets/Scripts/Trainer.cs`), then repeats like a held key. The
+right stick does nothing.
+
+### D-015: Full screen is a borderless window, switched with F11 or in Settings
+**Date:** 2026-12-10 · **Status:** active
+
+**Decision:** Full screen is Unity's `FullScreenWindow`: a window without a border over the
+whole display, at the display's own resolution. F11 switches it anywhere in the app, and so
+does the new Display tab of Settings. Unity saves the mode itself, so the app starts the way it
+was left; the app saves only the window to come back to: its size, or that it was maximized.
+**Why:** Miro asked for full screen. A borderless window switches at once, leaves the desktop's
+resolution and the other windows alone, and an app that only draws an interface gains nothing
+from exclusive mode.
+**Rejected alternatives:** Exclusive full screen (a mode switch on every Alt+Tab, for no gain).
+A list of resolutions (there is nothing to choose at the display's own). A full screen setting
+of the app's own in `PlayerPrefs`: Unity already keeps one, and its own Alt+Enter would go past
+ours.
+**Consequences:** F11 does not switch while the player has F11 bound to a control of practice.
+The size of the display comes from `Screen.mainWindowDisplayInfo`: `Screen.currentResolution`
+is the size of the window while the window is maximized, and full screen made from it was a
+stretched picture (found on 2026-12-10). Checked with a real F11 press from a maximized window,
+over a restart and back. Alt+Enter is Unity's own switch and was not tried.
+
+### D-016: The Stratagem menu control has an input type, Hold or Press, as in the game's settings
+**Date:** 2026-12-10 · **Status:** active
+
+**Decision:** Settings > Controls has a row "Stratagem menu: input type" under the control, with
+one value for the keyboard and mouse and one for a controller. Hold, the default, is what the
+app did until now: the call-in menu is open while the control is held. With Press one press
+opens the menu, and it stays open until the code is complete or the control is pressed again.
+**Why:** Miro asked for a "sticky stratagem menu", named the way the game's settings name it.
+The game has no setting called sticky: every binding in its controls has an "Input type" (Hold,
+Press, Tap, Double Tap, Long Press, Release), and "Open stratagem list" set to Press is how a
+player keeps the menu open without holding. Who plays that way should practise that way. The
+words were read from the text tables of the game.
+**Rejected alternatives:** The game's other input types: nobody asked for them, and how the
+game times a tap or a long press would be a guess. A switch in the loadout menu: that is what
+D-009 took out, and D-009 already said that a mode without holding belongs to the controls.
+**Consequences:** This replaces the rule of D-009 that the menu always needs its button held;
+the old switch stays removed. The value is in `PlayerPrefs` ("menuType0" for the keyboard and
+mouse, "menuType1" for a controller) and "Reset to defaults" puts Hold back. The hints and the
+prompt of practice say "Press" or "Hold". That a wrong arrow leaves the menu open, and that the
+menu has to be opened again for every stratagem, is the app's behaviour with Hold carried over;
+it was not compared with the game.
+
+### D-017: Practice is a mission with an end and a summary
+**Date:** 2026-12-10 · **Status:** active; its length ("whole turns until at least 20") is superseded by D-022, where the player chooses it
+
+**Decision:** A round of practice ends. It goes through the loadout in whole turns until at
+least 20 stratagems are called in (`MissionSize` in `Assets/Scripts/Trainer.cs`): a loadout of
+6 is gone through four times, one of more than 20 once. A bar at the top shows the progress as
+"N% LIBERATED". At 100% a dialog titled "MISSION COMPLETED" (`ShowVictory` in
+`Assets/Scripts/Trainer.Dialogs.cs`) shows the time in the mission, the average and the best
+time, accuracy, mistakes, the best streak and the three stratagems with the highest average
+time, and offers "Again" and "Loadouts".
+**Why:** Miro: add a victory screen with stats, similar to the game's, so that practice is not
+endless, and the percentage is "liberated". An end gives a round a result to look at, and the
+slowest stratagems say what to practise next. The words are the game's own ("#% LIBERATED",
+"MISSION COMPLETED", "In-mission time").
+**Rejected alternatives:** The same number of call-ins for every loadout: it would stop in the
+middle of a turn, so some stratagems would come up more often than others. A setting for the
+length: nobody asked for one. Stars, a rating or records kept from one mission to the next: not
+asked for, and a rating needs a par time per stratagem that nobody has measured.
+**Consequences:** The length of 20 and the choice of stats are the agent's, to be corrected
+once Miro has played a few missions. Leaving with Esc or B before the end shows no summary, and
+nothing of a mission is saved. The summary has no sound or music of its own: the game's music
+for the end of a mission is not among the imported recordings (D-012).
+
+### D-018: ALL is the app's own loadout and always holds every stratagem
+**Date:** 2026-12-10 · **Status:** active
+
+**Decision:** The loadout named ALL is made by the app instead of being a saved choice of the
+player: it is always the first loadout, always holds every stratagem the app lists, and cannot
+be deleted. Nothing can be switched off in it; only its order is the player's and is kept.
+Switching a stratagem or a category there is refused with a line that says to make a new
+loadout.
+**Why:** Miro found that ALL did not have every stratagem selected. It was an ordinary loadout,
+saved with the 110 stratagems of its day, and the six added to `stratagems.txt` later never got
+into it. A loadout called ALL that is not all would be wrong again every time the list grows.
+**Rejected alternatives:** Adding new stratagems to the saved ALL once, by remembering which
+ones the app already knew: more saved state, and an ALL emptied by hand would still be wrong.
+Keeping ALL editable and adding a "select everything" button: the name would be untrue again
+after the next update.
+**Consequences:** A stratagem added to the list appears at the end of ALL and in no other
+loadout. A saved loadout named ALL from an older version becomes this one and keeps its order;
+what was switched off in it is on again. The app always has this loadout, so the old rule that
+the last loadout cannot be deleted is gone with it.
+
+### D-019: A direction has the game's default, which is fixed, and a second control that is the player's
+**Date:** 2026-12-11 · **Status:** active
+
+**Decision:** In practice a direction is entered in four ways at the same time. W, A, S, D and
+the D-pad, the game's defaults, always work and cannot be changed. Next to them every direction
+has a control of the player's own on each device, which starts on the arrow keys and on the left
+stick and is the one changed in Settings > Controls. The Stratagem menu and Throw keep one
+control per device.
+**Why:** Miro: the bindings have to be active four at once, WASD, the arrow keys, the D-pad and
+the thumbstick; for each device the two most usual ones, one of which the player can still
+change while the other is the default and stays. Somebody who starts the app for the first time
+can then enter a code the way they do in the game without going to Settings first.
+**Rejected alternatives:** The other way round, the arrow keys and the stick fixed and the
+game's defaults to change (the agent's first reading): Miro's own saved controls had the arrow
+keys on the changeable ones, and W, A, S, D would have stopped working for him. More than one
+changeable control per direction: not asked for.
+**Consequences:** This takes back, for the four directions, "in practice nothing else counts"
+of D-008 and its rejection of several keys per direction. A default that the player puts on
+another control is that control only (`Controls.Taken` in `Assets/Scripts/Controls.cs`): a W
+that throws is no longer Up. A direction that an older version saved on its own default is read
+as not changed. The left stick is read by the app as one of four directions (`Controls.Update`)
+and never by the Input System, which takes each axis by itself and calls a push between two
+directions a press of both. Settings shows the fixed control fainter next to the player's own,
+and the hints of practice show both.
+
+### D-020: On a controller practice is left with Start instead of B; a PlayStation controller has Start on its touchpad too
+**Date:** 2026-12-11 · **Status:** active
+
+**Decision:** In practice B / Circle no longer goes back to the loadout menu. Menu / Options
+does (`Act.Leave` in `Assets/Scripts/Controls.cs`), the button that began the practice. With the
+input type Press (D-016) B / Circle closes an open Stratagem menu, and that is all it does in
+practice. On a PlayStation controller whatever is on Start, beginning practice and leaving it,
+is on the touchpad as well, pressed, and the hints show the touchpad. The keyboard keeps Esc,
+and in dialogs B / Circle still closes.
+**Why:** Miro: with the menu that stays open, players press East to close it and cancel their
+run with it; leaving has to be on another button, and a PS5 controller is to have Start on its
+touchpad. On the keyboard he sees no such problem.
+**Rejected alternatives:** A "leave the mission?" question on B: one more dialog, and the reflex
+would still interrupt the run. B without any use in practice: the press is meant to close the
+menu, so it closes it.
+**Consequences:** B / Circle, Start and the touchpad cannot be given to a control of practice.
+That B closes the Stratagem menu follows what Miro says players expect; whether the game does
+exactly that was not checked. Options keeps working on a PlayStation controller, only the hint
+shows the touchpad. The touchpad was checked with a simulated PlayStation controller (`-shots`),
+not with a real one.
+
+### D-022: The player chooses the length of a mission when it begins, and the loadout keeps the choice
+**Date:** 2026-12-11 · **Status:** active
+
+**Decision:** Begin opens a dialog titled "MISSION" (`AskMission` in
+`Assets/Scripts/Trainer.Dialogs.cs`) with the length of the mission: 10, 20, 30, 50 or 100
+call-ins, or the whole loadout once (`MissionLengths` in `Assets/Scripts/Trainer.cs`). It comes
+up set to what the player chose for that loadout the last time, with the cursor on Start: a
+second Enter, or Start on a controller, begins at once. A mission is exactly as many call-ins as
+chosen. A loadout the player has not chosen for has the default, which the dialog also names:
+20, or the whole loadout if it holds more than 20.
+**Why:** Miro wants to choose the length of one mission in a new dialog that remembers the
+default and the value he changed, and to click it away quickly when everything is as it should
+be.
+**Rejected alternatives:** One length for all loadouts: ALL wants "whole loadout" and a loadout
+of six wants a number, so the dialog would need changing at every switch and could not just be
+clicked away. A setting in Settings: out of sight when a mission begins. Rounding the length up
+to whole turns, as D-017 did: the mission would be longer than the number chosen.
+**Consequences:** This replaces the length of D-017 ("whole turns until at least 20") and its
+rejection of a setting for the length; the rest of D-017 stands. Where the length is not a
+multiple of the loadout, some stratagems come up once more than others. The choice is the third
+field of the loadout's line in `PlayerPrefs` ("loadouts") and is kept as soon as it is changed,
+also when the dialog is then cancelled. "Again" in the summary starts a mission of the same
+length without asking. That the length is kept per loadout, the list of lengths and the exact
+count are the agent's choices, not Miro's words.

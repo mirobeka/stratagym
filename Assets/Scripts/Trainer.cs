@@ -32,6 +32,8 @@ public partial class Trainer : MonoBehaviour
     {
         public string name;
         public List<string> set; // stratagem names in the order they appear in the call-in menu
+        public bool everything;  // the app's own loadout (D-018): every stratagem is in it and stays in it, only the order is the player's
+        public int length;       // what the player chose as the length of a mission with it, see MissionLengths; 0: nothing yet
     }
 
     class Arrow : VisualElement
@@ -75,35 +77,62 @@ public partial class Trainer : MonoBehaviour
     // (Icon gives it a margin of 4 on every side)
     const int CategoryWidth = 158, CategoryGap = 10, TileGap = 8;
 
+    // The most stratagems a call-in menu holds in the game, mission stratagems included. A loadout up to this size is
+    // practised like in the game, with every stratagem in the menu all the time. A larger one is there to go through
+    // everything: a stratagem leaves the menu once it is thrown and comes back when all have had their turn (D-013).
+    const int GameSized = 12;
+
+    // Practice is a mission with an end (D-017), and the player says how long it is when it begins (D-022): one of these
+    // numbers of call-ins, or one turn through the whole loadout. The choice is kept with the loadout. Until there is
+    // one, a mission is MissionSize call-ins, or one turn through a loadout that holds more than that.
+    const int MissionSize = 20, WholeLoadout = -1;
+    static readonly int[] MissionLengths = { 10, 20, 30, 50, 100, WholeLoadout };
+
     readonly List<Strat> strats = new List<Strat>();
     readonly List<Loadout> loadouts = new List<Loadout>();
     readonly List<Strat> queue = new List<Strat>();
+    readonly List<Strat> left = new List<Strat>(); // of this turn through the loadout: the stratagems not thrown yet
+    readonly List<(Strat s, float t)> times = new List<(Strat, float)>(); // of this mission: every call-in and how long it took
     readonly List<Row> rows = new List<Row>();
     readonly List<(float t0, float dur, System.Action<float> step, object tag)> tweens = new List<(float, float, System.Action<float>, object)>();
-    readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
+    readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>(); // the game's sounds, by name; null: not imported
+    readonly Dictionary<string, List<AudioClip>> own = new Dictionary<string, List<AudioClip>>(); // the app's own sounds, by kind
+    readonly Dictionary<string, int> lastOwn = new Dictionary<string, int>(); // which of them a kind played last
+    readonly Dictionary<float, AudioClip> beeps = new Dictionary<float, AudioClip>();
     string soundDir;
     Task<string> importTask, findTask; // findTask: the search for the game in the Steam libraries, started at launch
     volatile float importProgress; // 0..1, set by the import off the main thread
     volatile string importStage;
 
-    VisualElement menu, play, loadoutRow, orderRow, grid, queueRow, arrowRow, curIcon, flash, menuHints, settingsHint, playHints, promptRow;
-    Label cursorLabel, nameLabel, timerLabel, streakLabel, statsLabel;
+    VisualElement menu, play, loadoutRow, orderRow, grid, queueRow, arrowRow, curIcon, flash, menuHints, settingsHint, playHints, promptRow, liberatedBar;
+    Label cursorLabel, nameLabel, timerLabel, streakLabel, statsLabel, liberatedLabel, missionLabel;
     AudioSource audioSrc;
     AudioSource[] hum; // the armed ball's two looping layers
+    AudioSource[] voices; // for the app's own sounds, taken in turn: each of them plays at a pitch of its own
+    int voice;
+    // A check of a build (`-ownsounds`): the game's sounds and music are left out even where they are imported, so the
+    // app sounds as it does on a PC without the game.
+    bool ownOnly;
     Haptics haptics;
+    Music music;
+    bool musicOn; // the player's setting of the music: it plays at the game's own level or not at all
     Controls controls;
     Gamepad pad; // the pad used last, null while the keyboard is: haptics go there
     int humId; // goes up whenever the hum starts or stops, so a fade still running leaves the next hum alone
+    bool wasFullScreen;
+    int windowWidth, windowHeight; // the window while the app is not in full screen, to come back to: its size...
+    bool windowMaximized;          // ...and whether it is maximized
     Strat cursor;
     int cur; // active loadout
     readonly List<Label> categoryLabels = new List<Label>(); // of the menu grid, in the order of the categories, see FitGrid
     int scheme, promptState = -1; // scheme: 0 keyboard, 1 Xbox pad, 2 PlayStation pad (whichever was used last)
-    string psSelect = "Share";
+    bool dualSense = true; // of a PlayStation controller: a DualSense, or one from before it, whose buttons are drawn differently
     bool playing, open, armed;
     bool keepOpen; // self test: the call-in menu stays on screen without the player holding its button
-    char heldDir;
+    char heldDir; // the direction that is being held in a menu, see Nav
     float nextRepeat, shownAt, errorUntil, total, best;
-    int done, presses, errors, streak;
+    int done, presses, errors, streak, bestStreak;
+    int goal; // the call-ins of this mission
     string typed = ""; // arrows entered since the call-in menu was opened
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -138,8 +167,14 @@ public partial class Trainer : MonoBehaviour
         audioSrc = GetComponent<AudioSource>();
         hum = new[] { gameObject.AddComponent<AudioSource>(), gameObject.AddComponent<AudioSource>() };
         foreach (var h in hum) h.loop = true;
+        voices = Enumerable.Range(0, 8).Select(_ => gameObject.AddComponent<AudioSource>()).ToArray();
+        ownOnly = System.Environment.GetCommandLineArgs().Contains("-ownsounds");
+        LoadOwnSounds();
         soundDir = Path.Combine(Path.GetDirectoryName(Application.dataPath), "Sounds");
         haptics = new Haptics(soundDir);
+        musicOn = PlayerPrefs.GetInt("musicOn", 1) == 1;
+        music = new Music(gameObject, soundDir) { Volume = MusicLevel };
+        wasFullScreen = FullScreen;
         controls = new Controls();
         FileDrop.Start();
         findTask = Task.Run(FindGame);
@@ -158,12 +193,20 @@ public partial class Trainer : MonoBehaviour
         foreach (var line in PlayerPrefs.GetString("loadouts", "").Split('\n'))
         {
             var f = line.Split('\t');
-            if (f.Length == 2) // a name that is not in the list any more is dropped
-                loadouts.Add(new Loadout { name = f[0], set = f[1].Split('|').Where(n => strats.Any(s => s.name == n)).Distinct().ToList() });
+            if (f.Length != 2 && f.Length != 3) continue; // name, stratagems and, once the player chose one, the length of a mission
+            int length = f.Length == 3 && int.TryParse(f[2], out int chosen) && MissionLengths.Contains(chosen) ? chosen : 0;
+            // a name that is not in the list any more is dropped
+            loadouts.Add(new Loadout { name = f[0], set = f[1].Split('|').Where(n => strats.Any(s => s.name == n)).Distinct().ToList(), length = length });
         }
-        if (loadouts.Count == 0)
-            loadouts.Add(new Loadout { name = "ALL", set = strats.Select(s => s.name).ToList() });
-        cur = Mathf.Clamp(PlayerPrefs.GetInt("cur", 0), 0, loadouts.Count - 1);
+        // ALL is the app's own loadout: always there, always first, always every stratagem. What is saved of it is the
+        // order; a stratagem the app has learnt since then goes to its end.
+        var active = loadouts.Count > 0 ? loadouts[Mathf.Clamp(PlayerPrefs.GetInt("cur", 0), 0, loadouts.Count - 1)] : null;
+        var all = loadouts.FirstOrDefault(l => l.name == "ALL") ?? new Loadout { name = "ALL", set = new List<string>() };
+        loadouts.RemoveAll(l => l.name == "ALL");
+        all.set.AddRange(strats.Select(s => s.name).Where(n => !all.set.Contains(n)).ToList());
+        all.everything = true;
+        loadouts.Insert(0, all);
+        cur = Mathf.Max(0, loadouts.IndexOf(active));
 
         var root = GetComponent<UIDocument>().rootVisualElement;
         root.style.backgroundColor = Bg;
@@ -199,7 +242,7 @@ public partial class Trainer : MonoBehaviour
                 var strat = s;
                 s.tile = Icon(s, 84);
                 s.tile.style.position = Position.Absolute;
-                s.tile.RegisterCallback<ClickEvent>(_ => { if (dialogs.Count > 0) return; cursor = strat; Toggle(strat); RefreshMenu(); });
+                s.tile.RegisterCallback<ClickEvent>(_ => { if (dialogs.Count > 0) return; cursor = strat; if (!loadouts[cur].everything) Toggle(strat); RefreshMenu(); });
                 grid.Add(s.tile);
             }
         }
@@ -228,6 +271,17 @@ public partial class Trainer : MonoBehaviour
         play.Add(playHints = HintRow());
         playHints.style.opacity = .6f;
         playHints.style.marginTop = 10;
+        // How far the mission is, in the game's words for a planet: a bar along the top edge with the figures under its
+        // ends. It lies over the screen instead of taking a row of it: the call-in menu needs the height.
+        var liberated = new VisualElement { pickingMode = PickingMode.Ignore, style = { position = Position.Absolute, left = 0, right = 0, top = 0 } };
+        var track = new VisualElement { style = { height = 8, backgroundColor = new Color(1, 1, 1, .12f) } };
+        track.Add(liberatedBar = new VisualElement { style = { height = Length.Percent(100), width = 0, backgroundColor = Accent } });
+        liberated.Add(track);
+        var figures = new VisualElement { style = { flexDirection = FlexDirection.Row, justifyContent = Justify.SpaceBetween, marginTop = 4 } };
+        figures.Add(liberatedLabel = Text("", 24, Accent));
+        figures.Add(missionLabel = Text("", 24, Dim));
+        liberated.Add(figures);
+        play.Add(liberated);
         root.Add(play);
 
         root.Add(dialogLayer = new VisualElement { style = { position = Position.Absolute, alignItems = Align.Center, justifyContent = Justify.Center, backgroundColor = new Color(0, 0, 0, .72f), display = DisplayStyle.None } });
@@ -264,6 +318,7 @@ public partial class Trainer : MonoBehaviour
 
     void Update()
     {
+        controls.Update();
         // show hints for whatever the player touched last
         int s = scheme;
         if (pad != null && !pad.added) pad = null; // unplugged
@@ -282,6 +337,8 @@ public partial class Trainer : MonoBehaviour
             if (dialogs.Count > 0) Top.refresh?.Invoke();
         }
 
+        UpdateFullScreen();
+        music.Update();
         if (importTask != null && importTask.IsCompleted) FinishImport();
         if (FileDrop.Dropped.Count > 0)
         {
@@ -315,6 +372,57 @@ public partial class Trainer : MonoBehaviour
         if (!focus) haptics?.Stop(); // the hum would go on in the player's hands while they are in another window
     }
 
+    // --------------------------------------------------------- full screen
+
+    // Full screen is a window without a border over the whole display, at the display's own resolution. Unity keeps
+    // the mode from one start to the next by itself, and switches it by itself on Alt+Enter: so the mode is read from
+    // Unity every frame instead of being kept here, and only the window to come back to is ours: its size, or that it
+    // was maximized (a mode of its own for Unity, and not full screen for us) (D-015).
+    // The display is asked for its size as mainWindowDisplayInfo: Screen.currentResolution is the size of the window
+    // while that is maximized, and full screen made from it would be the window's picture stretched over the display.
+    static bool FullScreen => Screen.fullScreenMode == FullScreenMode.FullScreenWindow || Screen.fullScreenMode == FullScreenMode.ExclusiveFullScreen;
+
+    void SetFullScreen(bool on)
+    {
+        if (on == FullScreen) return;
+        if (on)
+        {
+            var display = Screen.mainWindowDisplayInfo; // the display the window is on
+            Screen.SetResolution(display.width, display.height, FullScreenMode.FullScreenWindow);
+        }
+        else if (PlayerPrefs.GetInt("windowMaximized", 0) == 1) Screen.fullScreenMode = FullScreenMode.MaximizedWindow;
+        else Screen.SetResolution(PlayerPrefs.GetInt("windowWidth", 1280), PlayerPrefs.GetInt("windowHeight", 720), FullScreenMode.Windowed);
+    }
+
+    void UpdateFullScreen()
+    {
+        var keys = Keyboard.current;
+        // F11, unless the player gave that key to a control of practice or is giving it to one right now
+        if (keys != null && keys.f11Key.wasPressedThisFrame && !controls.Listening && !controls.Taken("<Keyboard>/f11"))
+            SetFullScreen(!FullScreen);
+
+        bool full = FullScreen, maximized = Screen.fullScreenMode == FullScreenMode.MaximizedWindow;
+        var display = Screen.mainWindowDisplayInfo;
+        // ponytail: a plain window as large as the display is taken for a frame on the way into full screen and not
+        // kept. No such frame was seen (mode and size change together); drop the test if it ever gets in the way.
+        if (!full && (maximized || Screen.width != display.width || Screen.height != display.height))
+        {
+            windowWidth = Screen.width;
+            windowHeight = Screen.height;
+            windowMaximized = maximized;
+        }
+        if (full == wasFullScreen) return;
+        wasFullScreen = full;
+        if (full && windowWidth > 0)
+        {
+            PlayerPrefs.SetInt("windowWidth", windowWidth);
+            PlayerPrefs.SetInt("windowHeight", windowHeight);
+            PlayerPrefs.SetInt("windowMaximized", windowMaximized ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+        if (settings != null) BuildSettings(); // its switch shows the mode
+    }
+
     // ---------------------------------------------------------------- menu
 
     bool On(Strat s) => loadouts[cur].set.Contains(s.name);
@@ -333,7 +441,7 @@ public partial class Trainer : MonoBehaviour
 
     void Save()
     {
-        PlayerPrefs.SetString("loadouts", string.Join("\n", loadouts.Select(l => l.name + "\t" + string.Join("|", l.set))));
+        PlayerPrefs.SetString("loadouts", string.Join("\n", loadouts.Select(l => l.name + "\t" + string.Join("|", l.set) + (l.length != 0 ? "\t" + l.length : ""))));
         PlayerPrefs.SetInt("cur", cur);
         PlayerPrefs.Save();
     }
@@ -361,9 +469,18 @@ public partial class Trainer : MonoBehaviour
         SwitchLoadout(loadouts.Count - 1);
     }
 
+    // What cannot be done: a short red flash and the error sound. In ALL a line says why, where the name of the
+    // cursor's stratagem is, until the menu is drawn again.
+    void Refuse()
+    {
+        Flash(Bad, .1f);
+        Play("error", 3, 180);
+        if (loadouts[cur].everything) cursorLabel.text = "ALL always holds every stratagem. Make a new loadout to choose your own.";
+    }
+
     void DeleteLoadout()
     {
-        if (loadouts.Count < 2) return; // one always stays
+        if (loadouts[cur].everything) { Refuse(); return; }
         var loadout = loadouts[cur];
         Message("DELETE LOADOUT", $"Delete {loadout.name} with its {loadout.set.Count} stratagems?",
             ("Delete", () =>
@@ -443,8 +560,13 @@ public partial class Trainer : MonoBehaviour
         if (controls.Pressed(Act.Prev)) { SwitchLoadout(cur - 1); changed = true; }
         if (controls.Pressed(Act.Next)) { SwitchLoadout(cur + 1); changed = true; }
         if (controls.Pressed(Act.New)) { NewLoadout(); changed = true; }
+        bool whole = loadouts[cur].everything, refused = false; // nothing is switched off in ALL
         if (controls.Pressed(Act.Delete)) DeleteLoadout();
-        if (controls.Pressed(Act.Toggle)) { Toggle(cursor); changed = true; }
+        if (controls.Pressed(Act.Toggle))
+        {
+            if (whole) refused = true;
+            else { Toggle(cursor); changed = true; }
+        }
         int shift = controls.Pressed(Act.Earlier) ? -1 : controls.Pressed(Act.Later) ? 1 : 0;
         if (shift != 0) // move the stratagem under the cursor earlier/later in the loadout
         {
@@ -459,7 +581,8 @@ public partial class Trainer : MonoBehaviour
             }
             else { Flash(Bad, .1f); Play("error", 3, 180); }
         }
-        if (controls.Pressed(Act.Category))
+        if (controls.Pressed(Act.Category) && whole) refused = true;
+        else if (controls.Pressed(Act.Category))
         {
             var group = strats.Where(s => s.cat == cursor.cat).ToList();
             bool on = !group.All(On);
@@ -468,6 +591,7 @@ public partial class Trainer : MonoBehaviour
             changed = true;
         }
         if (changed) RefreshMenu();
+        if (refused) Refuse(); // after the menu was drawn: its line stays until the next change
 
         // blinking cursor
         Border(cursor.tile, Color.Lerp(Color.white, Accent, .5f + .5f * Mathf.Sin(Time.unscaledTime * 10)));
@@ -477,11 +601,19 @@ public partial class Trainer : MonoBehaviour
         else if (controls.Pressed(Act.Begin)) Begin();
     }
 
+    // Begin asks how long the mission is to be before it starts: AskMission, Trainer.Dialogs.cs.
     void Begin()
     {
-        if (strats.Any(On)) { SetPlaying(true); Play("select", 3, 520); }
+        if (strats.Any(On)) { Play("select", 3, 520); AskMission(); }
         else { Flash(Bad); Play("error", 3, 180); }
     }
+
+    // The length of a mission with a loadout as one of MissionLengths: what the player chose, or what it is until then.
+    int LengthOption(Loadout l) => l.length != 0 ? l.length : DefaultLength(l);
+
+    static int DefaultLength(Loadout l) => l.set.Count > MissionSize ? WholeLoadout : MissionSize;
+
+    static int CallIns(int option, Loadout l) => option == WholeLoadout ? Mathf.Max(1, l.set.Count) : option;
 
     void RefreshMenu()
     {
@@ -518,11 +650,13 @@ public partial class Trainer : MonoBehaviour
         }
         loadoutRow.Add(OnClick(Glyph(Act.Next), () => SwitchLoadout(cur + 1)));
         loadoutRow.Add(OnClick(Hint("New", Act.New), NewLoadout));
-        if (loadouts.Count > 1) loadoutRow.Add(OnClick(Hint("Delete", Act.Delete), DeleteLoadout));
+        bool whole = loadouts[cur].everything; // ALL: nothing to switch on or off, and it cannot be deleted
+        if (!whole) loadoutRow.Add(OnClick(Hint("Delete", Act.Delete), DeleteLoadout));
 
         cursorLabel.text = cursor.name;
         Fill(settingsHint, Hint("Settings", Act.Settings));
-        Fill(menuHints, Hint("Move", MoveGlyph()), Hint("Toggle", Act.Toggle), Hint("Category", Act.Category),
+        if (whole) Fill(menuHints, Hint("Move", MoveGlyph()), Hint("Order", Act.Earlier, Act.Later), OnClick(Hint("Begin", Act.Begin), Begin));
+        else Fill(menuHints, Hint("Move", MoveGlyph()), Hint("Toggle", Act.Toggle), Hint("Category", Act.Category),
             Hint("Order", Act.Earlier, Act.Later), OnClick(Hint("Begin", Act.Begin), Begin));
     }
 
@@ -543,16 +677,22 @@ public partial class Trainer : MonoBehaviour
     void SetPlaying(bool on)
     {
         playing = on;
-        audioSrc.Stop();
+        StopSounds();
         Hum(false);
         haptics.Stop();
+        // the game's own music of its menu, and of choosing stratagems before a drop (D-012)
+        music.Play(on ? "loadout" : "menu");
         menu.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
         play.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
         var shown = on ? play : menu;
         Tween(.25f, t => { shown.style.opacity = t; shown.style.translate = new Translate(0, 30 * (1 - t) * (1 - t)); });
         if (!on) { RefreshMenu(); return; }
         queue.Clear();
-        done = presses = errors = streak = 0;
+        left.Clear();
+        left.AddRange(Pool());
+        times.Clear();
+        goal = CallIns(LengthOption(loadouts[cur]), loadouts[cur]);
+        done = presses = errors = streak = bestStreak = 0;
         total = 0;
         best = float.MaxValue;
         streakLabel.text = " ";
@@ -563,13 +703,16 @@ public partial class Trainer : MonoBehaviour
         RefreshStats();
     }
 
+    // The call-in menu: the whole loadout, or what is left of it in this turn where the thrown ones leave (GameSized).
+    // The rows are as large as their number allows, so the menu of a large loadout grows as it empties.
     void BuildList()
     {
         arrowRow.Clear();
         rows.Clear();
         var pool = Pool();
+        if (pool.Count > GameSized) pool = pool.Where(left.Contains).ToList();
         bool compact = pool.Count > 45; // big loadouts: smaller rows, no names, so everything still fits
-        float k = pool.Count <= 12 ? 1.5f : 1; // game-sized loadouts get bigger rows
+        float k = pool.Count <= GameSized ? 1.5f : 1; // game-sized loadouts get bigger rows
         foreach (var s in pool)
         {
             var row = new Row { s = s };
@@ -608,7 +751,7 @@ public partial class Trainer : MonoBehaviour
         nameLabel.text = queue[0].name;
 
         queueRow.Clear();
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < Mathf.Min(6, goal - done); i++) // towards the end of the mission the row runs out
         {
             var e = Icon(queue[i], i == 0 ? 140 : 60);
             e.style.opacity = i == 0 ? 1 : .45f;
@@ -626,7 +769,7 @@ public partial class Trainer : MonoBehaviour
 
     void UpdatePlay()
     {
-        if (controls.Pressed(Act.Back)) { SetPlaying(false); Play("back", 3, 520); return; }
+        if (controls.Pressed(Act.Leave)) { SetPlaying(false); Play("back", 3, 520); return; }
 
         float now = Time.unscaledTime;
         timerLabel.text = (now - shownAt).ToString("0.00");
@@ -643,6 +786,13 @@ public partial class Trainer : MonoBehaviour
 
         bool wasOpen = open;
         if (keepOpen) open = true;
+        else if (MenuOnPress) // one press opens the menu, the next one closes it
+        {
+            if (controls.Pressed(Act.Menu)) open = !open;
+            // B on a controller closes it as well: it is what a player presses to get rid of a menu, and here it
+            // used to end the mission instead (D-020). Esc never gets this far, it leaves practice.
+            else if (controls.Pressed(Act.Back)) open = false;
+        }
         else if (!controls.Held(Act.Menu)) open = false;
         else if (controls.Pressed(Act.Menu)) open = true; // needs a fresh press, holding over from the last one does not count
         if (wasOpen && !open) Play("close", 3, 0);
@@ -659,13 +809,11 @@ public partial class Trainer : MonoBehaviour
         SetPrompt(open ? 0 : 1);
         if (!open)
         {
-            if (typed != "") { typed = ""; RefreshList(); } // letting go cancels the code, like in the game
+            if (typed != "") { typed = ""; RefreshList(); } // closing the menu cancels the code, like in the game
             return;
         }
 
-        char d = '\0'; // only what the player bound to the four directions counts here
-        for (int i = 0; i < 4 && d == 0; i++)
-            if (controls.Pressed(Act.Up + i)) d = "UDLR"[i];
+        char d = controls.Entered(); // on the game's default or on the player's own control for the direction (D-019)
         if (d == 0) return;
         presses++;
         string next = typed + d;
@@ -706,8 +854,10 @@ public partial class Trainer : MonoBehaviour
         float t = Time.unscaledTime - shownAt;
         done++;
         streak++;
+        bestStreak = Mathf.Max(bestStreak, streak);
         total += t;
         best = Mathf.Min(best, t);
+        times.Add((queue[0], t));
         int fading = humId; // the ball flies off: its hum drops away with the distance instead of cutting out
         Tween(.6f, k =>
         {
@@ -739,9 +889,24 @@ public partial class Trainer : MonoBehaviour
         streakLabel.text = streak > 1 ? $"STREAK  x{streak}" : " ";
         Punch(streakLabel, 1.6f, 1, .3f);
         Punch(timerLabel, 1.3f);
+        // The queue is one shuffled turn through the loadout after the other, so what was thrown is of the turn that
+        // `left` holds; after the last one of a turn everything is back.
+        left.Remove(queue[0]);
+        if (left.Count == 0) left.AddRange(Pool());
         queue.RemoveAt(0);
-        ShowNext();
         RefreshStats();
+        if (done >= goal) // the mission is over: the screen empties under its summary
+        {
+            open = armed = false;
+            queueRow.Clear();
+            nameLabel.text = streakLabel.text = " ";
+            arrowRow.style.visibility = Visibility.Hidden;
+            SetPrompt(0);
+            ShowVictory();
+            return;
+        }
+        if (Pool().Count > GameSized) BuildList(); // the menu of a large loadout changes with every throw
+        ShowNext();
     }
 
     void RefreshList()
@@ -760,6 +925,9 @@ public partial class Trainer : MonoBehaviour
     }
     void RefreshStats()
     {
+        liberatedBar.style.width = Length.Percent(100f * done / goal);
+        liberatedLabel.text = $"{100 * done / goal}% LIBERATED";
+        missionLabel.text = $"{done} / {goal}";
         statsLabel.text = done == 0
             ? " "
             : $"{done} thrown   ·   avg {total / done:0.00}s   ·   best {best:0.00}s   ·   " +
@@ -790,8 +958,11 @@ public partial class Trainer : MonoBehaviour
 
     // --------------------------------------------------------------- sound
 
-    // WAV files in the Sounds folder next to the exe replace the beeps. "Import game sounds" fills that folder from the player's
-    // own Helldivers 2 install with the sounds named in GameSounds; a file without a number covers all variants of its kind.
+    // What plays at a moment of the app is, in this order: the game's own sound, if the player imported the game's
+    // sounds; else the app's own sound of that kind (D-023); else a beep, for a kind the app has no sound of.
+    // "Import game sounds" fills the Sounds folder next to the exe from the player's own Helldivers 2 install with the
+    // sounds named in GameSounds; a file there without a number covers all variants of its kind. The import brings
+    // the game's music to the same folder; that has a player of its own (Music.cs).
     const float Flight = 2.4f; // a thrown ball lands after about this long, and the game cuts the throw sound there
 
     // how loud the game mixes each kind of sound, in dB against the arrow sounds: the volume offsets on the sound,
@@ -802,33 +973,156 @@ public partial class Trainer : MonoBehaviour
         { "select", -27 }, { "tab", -23 }, { "back", -17 },
     };
 
-    void Play(string kind, int variants, float beepHz) => Play(kind + Random.Range(1, variants + 1), beepHz);
-
-    void Play(string name, float beepHz)
+    // The app's own sounds: the files of Resources/Sfx, named <kind><number> like the game's in the Sounds folder.
+    // A kind has as many variants as it has files. Which one plays is drawn each time, never the same twice in a
+    // row, and it comes out a little higher or lower and a little quieter each time, so that a sound heard often is
+    // not the same every time. `input` is one note: the steps of a code play it up a scale (InputSteps).
+    // A file goes in as it was made: Fitted cuts the silence around its sound and brings it to the level of its
+    // kind. That level is the one the game's own sounds of the kind have as the app plays them, measured on an import
+    // (the loudest 20 ms, in dB below full scale), so the two sets sit alike against the music. `complete` is the
+    // exception: the game's is quieter, under its hum, and here it is what marks the moment.
+    static readonly Dictionary<string, float> OwnLevel = new Dictionary<string, float>
     {
-        var clip = Clip(name, beepHz);
-        if (clip != null) audioSrc.PlayOneShot(clip);
-        haptics.Play(name.TrimEnd("0123456789".ToCharArray())); // the haptic of the same kind, if there is one
+        { "input", -21 }, { "error", -21 }, { "back", -23 }, { "complete", -26 }, { "throw", -27 }, { "tab", -29 },
+        { "open", -31 }, { "select", -37 }, { "close", -38 }, { "armed", -42 },
+    };
+
+    // In semitones from the note of the file, for the steps of a code: a major scale from that note up to its
+    // octave, which is what the last arrow plays, however long the code is.
+    // ponytail: placed for the file there is, a low note (about 260 Hz) that only gets too low to hear well when
+    // played under its own pitch. A high note wants the scale under it; reading the pitch of the file would place it.
+    static readonly int[] InputSteps = { 0, 2, 4, 5, 7, 9, 11, 12 };
+
+    static readonly char[] Digits = "0123456789".ToCharArray();
+
+    void LoadOwnSounds()
+    {
+        foreach (var clip in Resources.LoadAll<AudioClip>("Sfx").OrderBy(c => c.name, System.StringComparer.Ordinal))
+        {
+            string kind = clip.name.TrimEnd(Digits);
+            if (!OwnLevel.TryGetValue(kind, out float level)) continue;
+            if (!own.TryGetValue(kind, out var files)) own[kind] = files = new List<AudioClip>();
+            files.Add(Fitted(clip, level, kind != "armed", ownOnly));
+        }
+        Debug.Log("Own sounds: " + (own.Count == 0 ? "none" : string.Join(", ", own.Select(k => $"{k.Key} {k.Value.Count}"))));
     }
 
-    // beepHz 0: no stand-in beep, the sound is simply left out when the game's file is not there
-    AudioClip Clip(string name, float beepHz)
+    // An own sound made ready to play: its loudest 20 ms at the level given and, unless it is a loop, which has to
+    // stay whole, without the silence before and after its sound. A file Unity does not give the samples of is
+    // played as it is: Unity gives them with the import settings it sets by itself (Decompress On Load), and those
+    // are the ones the files have.
+    static AudioClip Fitted(AudioClip clip, float levelDb, bool trim, bool report)
     {
+        int channels = clip.channels, rate = clip.frequency, frames = clip.samples;
+        var data = new float[frames * channels];
+        // Unity does not load the samples with the clip unless the file is set to Preload Audio Data
+        bool loaded = clip.loadType == AudioClipLoadType.DecompressOnLoad &&
+            (clip.loadState == AudioDataLoadState.Loaded || clip.LoadAudioData()) && clip.GetData(data, 0);
+        float peak = 0;
+        foreach (float sample in data) peak = Mathf.Max(peak, Mathf.Abs(sample));
+        if (!loaded || peak <= 0)
+        {
+            Debug.LogWarning($"Own sound {clip.name}: Unity gives no samples of it, it plays as it is");
+            return clip;
+        }
+        int window = Mathf.Min(frames, rate / 50);
+        double loudest = 0;
+        for (int at = 0; at + window <= frames; at += window)
+        {
+            double sum = 0;
+            for (int i = at * channels; i < (at + window) * channels; i++) sum += data[i] * data[i];
+            loudest = System.Math.Max(loudest, sum / (window * channels));
+        }
+        float gain = Mathf.Min(Mathf.Pow(10, levelDb / 20) / Mathf.Sqrt((float)loudest), .98f / peak);
+
+        int first = 0, last = frames - 1;
+        if (trim)
+        {
+            bool Sounds(int frame, float above)
+            {
+                for (int c = 0; c < channels; c++)
+                    if (Mathf.Abs(data[frame * channels + c]) > above) return true;
+                return false;
+            }
+            while (first < last && !Sounds(first, peak * .01f)) first++; // 40 dB under the peak: the sound starts
+            while (last > first && !Sounds(last, peak * .003f)) last--;  // 50 dB under it: the sound is over
+            first = Mathf.Max(0, first - rate / 500);
+            last = Mathf.Min(frames - 1, last + rate / 100);
+        }
+        int length = last - first + 1, fade = trim ? Mathf.Min(length, rate / 200) : 0;
+        var fitted = new float[length * channels];
+        for (int i = 0; i < fitted.Length; i++)
+        {
+            int toEnd = length - 1 - i / channels;
+            fitted[i] = data[first * channels + i] * gain * (toEnd < fade ? toEnd / (float)fade : 1);
+        }
+        var made = AudioClip.Create(clip.name, length, channels, rate, false);
+        made.SetData(fitted, 0);
+        if (report)
+            Debug.Log(System.FormattableString.Invariant(
+                $"Own sound {clip.name}: {frames * 1000 / rate} ms, starts at {first * 1000 / rate} ms, {length * 1000 / rate} ms kept, gain {20 * Mathf.Log10(gain):0.0} dB, peak then {20 * Mathf.Log10(peak * gain):0.0} dB"));
+        return made;
+    }
+
+    void Play(string kind, int variants, float beepHz) => Play(kind + Random.Range(1, variants + 1), beepHz);
+
+    // beepHz 0: no stand-in beep, the moment is silent where neither the game's sound nor one of the app's is there
+    void Play(string name, float beepHz)
+    {
+        string kind = name.TrimEnd(Digits);
+        haptics.Play(kind); // the haptic of the same kind, if there is one
+        var clip = GameClip(name);
+        if (clip != null) audioSrc.PlayOneShot(clip);
+        else if (own.TryGetValue(kind, out var files)) PlayOwn(kind, files, name);
+        else if (beepHz > 0) audioSrc.PlayOneShot(Beep(beepHz));
+    }
+
+    void PlayOwn(string kind, List<AudioClip> files, string name)
+    {
+        var source = voices[voice = (voice + 1) % voices.Length];
+        if (kind == "input") // one note: the number in the name is the step of the code
+        {
+            int.TryParse(name.Substring(kind.Length), out int step);
+            source.pitch = Mathf.Pow(2, InputSteps[Mathf.Clamp(step, 1, InputSteps.Length) - 1] / 12f);
+            source.PlayOneShot(files[0]);
+            return;
+        }
+        lastOwn.TryGetValue(kind, out int before);
+        int which = files.Count == 1 ? 0 : (before + Random.Range(1, files.Count)) % files.Count; // any but the one before
+        lastOwn[kind] = which;
+        // `complete` sounds together with the last arrow's note and has to stay in tune with it
+        source.pitch = kind == "complete" ? 1 : Random.Range(.96f, 1.04f);
+        source.PlayOneShot(files[which], Random.Range(.8f, 1f));
+    }
+
+    // The game's sound of that name from the Sounds folder, at the game's level; null if it was not imported.
+    AudioClip GameClip(string name)
+    {
+        if (ownOnly) return null;
         if (clips.TryGetValue(name, out var clip)) return clip;
-        string kind = name.TrimEnd("0123456789".ToCharArray());
+        string kind = name.TrimEnd(Digits);
         Mix.TryGetValue(kind, out float db);
         float gain = Mathf.Pow(10, db / 20), cut = kind == "throw" ? Flight : 0;
         clip = LoadWav(Path.Combine(soundDir, name + ".wav"), cut, gain);
         if (clip == null) clip = LoadWav(Path.Combine(soundDir, kind + ".wav"), cut, gain);
-        if (clip == null && beepHz > 0)
-        {
-            const int rate = 44100, n = rate / 12;
-            var data = new float[n];
-            for (int i = 0; i < n; i++) data[i] = Mathf.Sin(2 * Mathf.PI * beepHz * i / rate) * (1 - i / (float)n) * .3f;
-            clip = AudioClip.Create(name, n, 1, rate, false);
-            clip.SetData(data, 0);
-        }
         return clips[name] = clip;
+    }
+
+    AudioClip Beep(float hz)
+    {
+        if (beeps.TryGetValue(hz, out var clip)) return clip;
+        const int rate = 44100, n = rate / 12;
+        var data = new float[n];
+        for (int i = 0; i < n; i++) data[i] = Mathf.Sin(2 * Mathf.PI * hz * i / rate) * (1 - i / (float)n) * .3f;
+        clip = AudioClip.Create("beep", n, 1, rate, false);
+        clip.SetData(data, 0);
+        return beeps[hz] = clip;
+    }
+
+    void StopSounds()
+    {
+        audioSrc.Stop();
+        foreach (var source in voices) source.Stop();
     }
 
     // the armed ball hums from the moment the code is complete until it is thrown
@@ -838,43 +1132,27 @@ public partial class Trainer : MonoBehaviour
         for (int i = 0; i < hum.Length; i++)
         {
             hum[i].Stop();
-            hum[i].clip = on ? Clip("armed" + (i + 1), 0) : null;
+            hum[i].clip = !on ? null : GameClip("armed" + (i + 1)) ?? (own.TryGetValue("armed", out var loops) && i < loops.Count ? loops[i] : null);
             hum[i].volume = 1;
             if (hum[i].clip != null) hum[i].Play();
         }
         if (on) haptics.Play("armed", true);
     }
 
+    // A sound of the Sounds folder at its volume; one longer than maxSeconds (if given) is cut there and fades out before.
     static AudioClip LoadWav(string path, float maxSeconds, float gain)
     {
-        if (!File.Exists(path)) return null;
-        var b = File.ReadAllBytes(path);
-        int channels = 0, rate = 0, bits = 0, dataAt = -1, dataLen = 0;
-        for (int p = 12; p + 8 <= b.Length;)
-        {
-            string id = System.Text.Encoding.ASCII.GetString(b, p, 4);
-            int size = System.BitConverter.ToInt32(b, p + 4);
-            if (id == "fmt ")
-            {
-                channels = System.BitConverter.ToInt16(b, p + 10);
-                rate = System.BitConverter.ToInt32(b, p + 12);
-                bits = System.BitConverter.ToInt16(b, p + 22);
-            }
-            if (id == "data") { dataAt = p + 8; dataLen = Mathf.Min(size, b.Length - dataAt); break; }
-            p += 8 + size + (size & 1);
-        }
-        if (dataAt < 0 || bits != 16 || channels < 1 || rate < 1) return null; // ponytail: 16-bit PCM only (what filediver writes); convert other files first
-
-        int frames = dataLen / 2 / channels;
+        var samples = Wav.Read(path, out int channels, out int rate);
+        if (samples == null) return null;
+        int frames = samples.Length / channels;
         bool cut = maxSeconds > 0 && frames > maxSeconds * rate;
         if (cut) frames = (int)(maxSeconds * rate);
         int fade = cut ? rate / 2 : 0;
-        var samples = new float[frames * channels];
+        System.Array.Resize(ref samples, frames * channels);
         for (int i = 0; i < samples.Length; i++)
         {
-            float v = System.BitConverter.ToInt16(b, dataAt + i * 2) / 32768f * gain;
-            int left = frames - i / channels;
-            samples[i] = left < fade ? v * left / fade : v;
+            int toEnd = frames - i / channels;
+            samples[i] *= toEnd < fade ? gain * toEnd / fade : gain;
         }
         var clip = AudioClip.Create(Path.GetFileName(path), frames, channels, rate, false);
         clip.SetData(samples, 0);
@@ -945,7 +1223,7 @@ public partial class Trainer : MonoBehaviour
     {
         if (importTask != null) return;
         string game = GameDir();
-        if (game == null) { OpenSettings(1); return; } // the Game sounds tab says that the game was not found and takes its folder
+        if (game == null) { OpenSettings(TabSounds); return; } // the Game sounds tab says that the game was not found and takes its folder
         string filediver = Path.Combine(Application.streamingAssetsPath, "filediver", "filediver.exe");
         string temp = Path.Combine(Application.temporaryCachePath, "filediver-out"), dest = soundDir;
         importProgress = 0;
@@ -960,6 +1238,7 @@ public partial class Trainer : MonoBehaviour
         importTask = null;
         clips.Clear(); // pick up the new files
         haptics.Reload();
+        music.Reload();
         Debug.Log(result);
         Message("GAME SOUNDS", result, ("OK", null));
         Close(progress);
@@ -972,14 +1251,22 @@ public partial class Trainer : MonoBehaviour
         {
             if (!File.Exists(filediver)) return "filediver.exe is missing from the app folder.";
 
-            string[] formats = { "wav", "wwise" }; // the sounds, then the banks as they are: the haptic presets are in there
-            for (int pass = 0; pass < formats.Length; pass++)
+            // the sounds of the banks, then the banks as they are (the haptic presets are in there), then the music,
+            // which the game keeps in files of its own, one for every recording
+            string banks = $"content/audio/{{{string.Join(",", GameSounds.Keys)}}}.wwise_bank";
+            var passes = new[]
             {
-                float from = pass * .45f, span = .45f; // of the progress bar; the last tenth is the copying below
-                string what = pass == 0 ? "Reading the game's sounds" : "Reading the game's haptic presets";
+                (what: "Reading the game's sounds", files: banks, format: "wav"),
+                (what: "Reading the game's haptic presets", files: banks, format: "wwise"),
+                (what: "Reading the game's music", files: $"content/audio/{{{string.Join(",", Music.Media)}}}.wwise_stream", format: "wav"),
+            };
+            for (int pass = 0; pass < passes.Length; pass++)
+            {
+                float span = .9f / passes.Length, from = pass * span; // of the progress bar; the last tenth is the copying below
+                string what = passes[pass].what;
                 report(from, what + "...");
                 var start = new System.Diagnostics.ProcessStartInfo(filediver,
-                    $"--gamedir \"{game}\" -o \"{temp}\" -i \"content/audio/{{{string.Join(",", GameSounds.Keys)}}}.wwise_bank\" --audio-format {formats[pass]}")
+                    $"--gamedir \"{game}\" -o \"{temp}\" -i \"{passes[pass].files}\" --audio-format {passes[pass].format}")
                 { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true };
                 using (var process = System.Diagnostics.Process.Start(start))
                 {
@@ -1012,14 +1299,16 @@ public partial class Trainer : MonoBehaviour
                     found++;
                 }
             int effects = GameSounds.Keys.Sum(bank => Haptics.Import(Path.Combine(temp, "content", "audio", bank + ".bnk"), bank, dest));
+            int pieces = Music.Import(Path.Combine(temp, "content", "audio"), dest);
             if (Directory.Exists(temp)) Directory.Delete(temp, true);
             report(1, "Done.");
 
-            string felt = effects == Haptics.Wanted ? $"{effects} haptic effects" : $"{effects} of {Haptics.Wanted} haptic effects";
-            if (found == wanted) return $"Imported {found} sounds and {felt} from the game.";
-            return found == 0
-                ? "Could not read the game's sounds (filediver may need an update for this game version)."
-                : $"Imported {found} of {wanted} sounds and {felt}, the rest were not found (changed by a game update?).";
+            if (found == 0) return "Could not read the game's sounds (filediver may need an update for this game version).";
+            string Count(int have, int of, string things) => have == of ? $"{have} {things}" : $"{have} of {of} {things}";
+            string got = $"{Count(found, wanted, "sounds")}, {Count(pieces, Music.Wanted, "pieces of music")} and {Count(effects, Haptics.Wanted, "haptic effects")}";
+            return found == wanted && pieces == Music.Wanted && effects == Haptics.Wanted
+                ? $"Imported {got} from the game."
+                : $"Imported {got}, the rest was not found (changed by a game update?).";
         }
         catch (System.Exception e) { return "Import failed: " + e.Message; }
     }
@@ -1049,9 +1338,8 @@ public partial class Trainer : MonoBehaviour
 
     // --------------------------------------------------------------- hints
 
-    // What a hint shows for a control. Keys: a short name where the key's own is long; any other key shows the name it
-    // has on the player's keyboard layout. Pad buttons: the Xbox name, then the PlayStation one (a single lower-case
-    // letter is drawn as that face button; null is Share or Create, depending on the pad).
+    // What a hint shows for a key: a short name where the key's own is long; any other key shows the name it has on the
+    // player's keyboard layout.
     static readonly Dictionary<string, string> KeyNames = new Dictionary<string, string>
     {
         { "leftCtrl", "Ctrl" }, { "rightCtrl", "R Ctrl" }, { "leftShift", "Shift" }, { "rightShift", "R Shift" }, { "leftAlt", "Alt" }, { "rightAlt", "R Alt" },
@@ -1059,113 +1347,80 @@ public partial class Trainer : MonoBehaviour
         { "leftButton", "LMB" }, { "rightButton", "RMB" }, { "middleButton", "MMB" }, { "backButton", "Mouse 4" }, { "forwardButton", "Mouse 5" },
     };
 
-    static readonly Dictionary<string, string[]> PadNames = new Dictionary<string, string[]>
+    // What a hint shows for a control of a controller: a picture, never a name (D-021). The pictures are files of
+    // Kenney's Input Prompts in Resources/Glyphs, see THIRD_PARTY_NOTICES.md. For each control the file for an Xbox
+    // controller and the one for a DualSense; a PlayStation controller from before the DualSense has its own pictures
+    // of what changed since (PadPicture). A direction of the D-pad or of a stick is the file of the whole with the
+    // direction after it.
+    static readonly Dictionary<string, string[]> PadGlyphs = new Dictionary<string, string[]>
     {
-        { "buttonSouth", new[] { "A", "x" } }, { "buttonEast", new[] { "B", "o" } }, { "buttonWest", new[] { "X", "s" } }, { "buttonNorth", new[] { "Y", "t" } },
-        { "leftShoulder", new[] { "LB", "L1" } }, { "rightShoulder", new[] { "RB", "R1" } },
-        { "leftTrigger", new[] { "LT", "L2" } }, { "rightTrigger", new[] { "RT", "R2" } },
-        { "leftTriggerButton", new[] { "LT", "L2" } }, { "rightTriggerButton", new[] { "RT", "R2" } },
-        { "leftStickPress", new[] { "LS", "L3" } }, { "rightStickPress", new[] { "RS", "R3" } },
-        { "select", new[] { "View", null } }, { "start", new[] { "Menu", "Options" } }, { "touchpadButton", new[] { "Touchpad", "Touchpad" } },
+        { "buttonSouth", new[] { "xbox_button_color_a", "playstation_button_color_cross" } }, { "buttonEast", new[] { "xbox_button_color_b", "playstation_button_color_circle" } },
+        { "buttonWest", new[] { "xbox_button_color_x", "playstation_button_color_square" } }, { "buttonNorth", new[] { "xbox_button_color_y", "playstation_button_color_triangle" } },
+        { "leftShoulder", new[] { "xbox_lb", "playstation_trigger_l1" } }, { "rightShoulder", new[] { "xbox_rb", "playstation_trigger_r1" } },
+        { "leftTrigger", new[] { "xbox_lt", "playstation_trigger_l2" } }, { "rightTrigger", new[] { "xbox_rt", "playstation_trigger_r2" } },
+        { "leftTriggerButton", new[] { "xbox_lt", "playstation_trigger_l2" } }, { "rightTriggerButton", new[] { "xbox_rt", "playstation_trigger_r2" } },
+        { "leftStickPress", new[] { "xbox_stick_l_press", "playstation_button_l3" } }, { "rightStickPress", new[] { "xbox_stick_r_press", "playstation_button_r3" } },
+        { "select", new[] { "xbox_button_view", "playstation5_button_create" } }, { "start", new[] { "xbox_button_menu", "playstation5_button_options" } },
+        { "touchpadButton", new[] { null, "playstation5_touchpad_press" } },
+        { "dpad", new[] { "xbox_dpad", "playstation_dpad" } }, { "leftStick", new[] { "xbox_stick_l", "playstation_stick_l" } }, { "rightStick", new[] { "xbox_stick_r", "playstation_stick_r" } },
     };
 
-    static readonly Color[] FaceColors = { new Color(.45f, .8f, .35f), new Color(.95f, .35f, .3f), new Color(.35f, .6f, 1f), new Color(1f, .8f, .2f) };
-
-    // D-pad and PlayStation face buttons, drawn so no icon assets are needed.
-    // kind: '+' the whole D-pad, 'U' 'D' 'L' 'R' the D-pad with that direction lit, 'x' 'o' 's' 't' a face button
-    class Shape : VisualElement
-    {
-        readonly char kind;
-
-        public Shape(char kind, int size)
-        {
-            this.kind = kind;
-            style.width = style.height = size;
-            style.marginLeft = style.marginRight = 3;
-            style.flexShrink = 0;
-            generateVisualContent += Draw;
-        }
-
-        void Draw(MeshGenerationContext m)
-        {
-            float w = contentRect.width, r = w * .5f, k = w * .24f;
-            var c = new Vector2(r, r);
-            var p = m.painter2D;
-            int arm = "ULDR".IndexOf(kind);
-            if (kind == '+' || arm >= 0)
-            {
-                float a = w / 3, b = 2 * a;
-                p.fillColor = arm >= 0 ? new Color(1, 1, 1, .3f) : Color.white;
-                p.BeginPath();
-                p.MoveTo(new Vector2(a, 0)); p.LineTo(new Vector2(b, 0)); p.LineTo(new Vector2(b, a)); p.LineTo(new Vector2(w, a));
-                p.LineTo(new Vector2(w, b)); p.LineTo(new Vector2(b, b)); p.LineTo(new Vector2(b, w)); p.LineTo(new Vector2(a, w));
-                p.LineTo(new Vector2(a, b)); p.LineTo(new Vector2(0, b)); p.LineTo(new Vector2(0, a)); p.LineTo(new Vector2(a, a));
-                p.ClosePath();
-                p.Fill();
-                if (arm < 0) return;
-                var at = new[] { new Vector2(a, 0), new Vector2(0, a), new Vector2(a, b), new Vector2(b, a) }[arm]; // corner of the lit arm
-                p.fillColor = Color.white;
-                p.BeginPath();
-                p.MoveTo(at); p.LineTo(at + new Vector2(a, 0)); p.LineTo(at + new Vector2(a, a)); p.LineTo(at + new Vector2(0, a));
-                p.ClosePath();
-                p.Fill();
-                return;
-            }
-            p.lineWidth = Mathf.Max(2, w * .08f);
-            p.strokeColor = new Color(1, 1, 1, .35f);
-            p.BeginPath(); p.Arc(c, r - p.lineWidth, 0, 360); p.Stroke();
-            p.strokeColor = kind == 'x' ? new Color(.55f, .7f, 1f) : kind == 'o' ? new Color(1f, .45f, .4f)
-                : kind == 's' ? new Color(.95f, .55f, .8f) : new Color(.4f, .85f, .7f);
-            p.BeginPath();
-            if (kind == 'x')
-            {
-                p.MoveTo(c + new Vector2(-k, -k)); p.LineTo(c + new Vector2(k, k));
-                p.MoveTo(c + new Vector2(k, -k)); p.LineTo(c + new Vector2(-k, k));
-            }
-            else if (kind == 'o') p.Arc(c, k * 1.15f, 0, 360);
-            else if (kind == 's')
-            {
-                p.MoveTo(c + new Vector2(-k, -k)); p.LineTo(c + new Vector2(k, -k)); p.LineTo(c + new Vector2(k, k)); p.LineTo(c + new Vector2(-k, k));
-                p.ClosePath();
-            }
-            else
-            {
-                p.MoveTo(c + new Vector2(0, -k * 1.2f)); p.LineTo(c + new Vector2(k * 1.2f, k * .9f)); p.LineTo(c + new Vector2(-k * 1.2f, k * .9f));
-                p.ClosePath();
-            }
-            p.Stroke();
-        }
-    }
+    readonly Dictionary<string, Texture2D> pictures = new Dictionary<string, Texture2D>();
 
     int SchemeOf(Gamepad g)
     {
         if (!(g is DualShockGamepad)) return 1;
-        psSelect = g.layout.Contains("DualSense") ? "Create" : "Share";
+        dualSense = g.layout.Contains("DualSense");
         return 2;
     }
 
-    // what an action is bound to on whatever the player touched last, drawn as a key cap or a pad button
-    VisualElement Glyph(Act a, int size = 32) => Glyph(controls.Path(a, scheme == 0 ? 0 : 1), size);
+    // The picture of a control on the controller used last, for "buttonSouth", "dpad/up" or "leftStick": null where
+    // there is none.
+    Texture2D PadPicture(string control)
+    {
+        int slash = control.IndexOf('/');
+        if (!PadGlyphs.TryGetValue(slash < 0 ? control : control.Substring(0, slash), out var files)) return null;
+        string file = files[scheme == 2 ? 1 : 0];
+        if (file == null) return null;
+        // before the DualSense the button left of the touchpad was Share, and Options and the touchpad had another shape
+        if (!dualSense) file = file.Replace("playstation5", "playstation4").Replace("_create", "_share");
+        if (slash >= 0) file += "_" + control.Substring(slash + 1);
+        if (!pictures.TryGetValue(file, out var picture)) pictures[file] = picture = Resources.Load<Texture2D>("Glyphs/" + file);
+        return picture;
+    }
 
+    // A picture of the pack in the place of a key cap of that size. The drawing takes the middle three quarters of its
+    // file: the file is drawn a third larger than its place in the row and hangs over on every side, so that a button
+    // is as large as a key and a row is as high as it was.
+    static VisualElement Picture(Texture2D picture, int size)
+    {
+        var box = new VisualElement { style = { width = size, height = size, flexShrink = 0 } };
+        box.style.marginLeft = box.style.marginRight = 3;
+        var drawn = new VisualElement { pickingMode = PickingMode.Ignore, style = { position = Position.Absolute, backgroundImage = picture } };
+        drawn.style.left = drawn.style.right = drawn.style.top = drawn.style.bottom = -size / 6f;
+        box.Add(drawn);
+        return box;
+    }
+
+    // what an action is bound to on whatever the player touched last, drawn as a key cap or as the picture of a button
+    VisualElement Glyph(Act a, int size = 32)
+    {
+        string path = controls.Path(a, scheme == 0 ? 0 : 1);
+        // a PlayStation controller has what is on Start on its touchpad as well, and that is the one shown (D-020)
+        return Glyph(scheme == 2 && path == Controls.PadStart ? Controls.Touchpad : path, size);
+    }
+
+    // The same for a control path. "<Gamepad>/dpad" and "<Gamepad>/leftStick" are the whole D-pad and the whole stick.
     VisualElement Glyph(string path, int size)
     {
         string control = path.Substring(path.IndexOf('/') + 1);
         if (path.StartsWith("<Keyboard>") || path.StartsWith("<Mouse>"))
-        {
-            if (control.EndsWith("Arrow")) return Cap("", size, Color.white, false, char.ToUpperInvariant(control[0]));
-            return Cap(KeyName(path), size, Color.white);
-        }
-
-        int ps = scheme == 2 ? 1 : 0;
-        if (control.StartsWith("dpad/")) return new Shape(char.ToUpperInvariant(control[5]), size);
-        if (control.StartsWith("leftStick/") || control.StartsWith("rightStick/")) // a stick pushed one way
-            return Cap(control[0] == 'l' ? "L" : "R", size, Color.white, false, char.ToUpperInvariant(control[control.IndexOf('/') + 1]));
-        string name = PadNames.TryGetValue(control, out var names)
-            ? names[ps] ?? psSelect
-            : InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
-        if (ps == 1 && name.Length == 1) return new Shape(name[0], size);
-        bool face = name.Length == 1 && "ABXY".Contains(name); // Xbox A/B/X/Y: round, coloured letter
-        return Cap(name, size, face ? FaceColors["ABXY".IndexOf(name)] : Color.white, face);
+            return control.EndsWith("Arrow") ? Cap("", size, char.ToUpperInvariant(control[0])) : Cap(KeyName(path), size);
+        var picture = PadPicture(control);
+        if (picture != null) return Picture(picture, size);
+        // ponytail: a control the pack has no picture of here (a paddle, a button of some other kind of controller) shows
+        // its name on a cap; add its picture when someone has such a controller
+        return Cap(InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice), size);
     }
 
     static string KeyName(string path)
@@ -1178,41 +1433,60 @@ public partial class Trainer : MonoBehaviour
     }
 
     // a key cap: a name, an arrow, or both
-    static VisualElement Cap(string name, int size, Color color, bool round = false, char arrow = '\0')
+    static VisualElement Cap(string name, int size, char arrow = '\0')
     {
         var cap = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center, justifyContent = Justify.Center, height = size, minWidth = size, flexShrink = 0 } };
         cap.style.marginLeft = cap.style.marginRight = 3;
-        cap.style.paddingLeft = cap.style.paddingRight = round || name == "" ? 0 : size * .25f;
+        cap.style.paddingLeft = cap.style.paddingRight = name == "" ? 0 : size * .25f;
         cap.style.backgroundColor = new Color(1, 1, 1, .1f);
         cap.style.borderLeftWidth = cap.style.borderRightWidth = cap.style.borderTopWidth = cap.style.borderBottomWidth = 2;
-        Border(cap, round ? color : new Color(1, 1, 1, .35f));
-        cap.style.borderTopLeftRadius = cap.style.borderTopRightRadius = cap.style.borderBottomLeftRadius = cap.style.borderBottomRightRadius = round ? size * .5f : size * .2f;
+        Border(cap, new Color(1, 1, 1, .35f));
+        cap.style.borderTopLeftRadius = cap.style.borderTopRightRadius = cap.style.borderBottomLeftRadius = cap.style.borderBottomRightRadius = size * .2f;
         if (name != "")
         {
-            var label = Text(name, (int)(size * .56f), color);
+            var label = Text(name, (int)(size * .56f), Color.white);
             label.style.marginLeft = label.style.marginRight = label.style.marginTop = label.style.marginBottom = 0;
             label.style.paddingLeft = label.style.paddingRight = label.style.paddingTop = label.style.paddingBottom = 0;
             label.style.whiteSpace = WhiteSpace.NoWrap;
             cap.Add(label);
         }
-        if (arrow != 0) cap.Add(new Arrow(arrow, (int)(size * .5f), 1) { color = color });
+        if (arrow != 0) cap.Add(new Arrow(arrow, (int)(size * .5f), 1) { color = Color.white });
         return cap;
     }
 
     // moving around the menu and the dialogs, which is fixed (see Nav): the letters of the W, A, S and D keys, or the D-pad
-    VisualElement MoveGlyph() => scheme != 0
-        ? new Shape('+', 32)
-        : Cap(string.Concat(new[] { "w", "a", "s", "d" }.Select(key => KeyName("<Keyboard>/" + key))), 32, Color.white);
+    VisualElement MoveGlyph(int size = 32) => scheme != 0
+        ? Glyph("<Gamepad>/dpad", size)
+        : Cap(string.Concat(new[] { "w", "a", "s", "d" }.Select(key => KeyName("<Keyboard>/" + key))), size);
 
-    // the four directions of practice: one cap when they are four letter keys or the whole D-pad, else each on its own
+    // The four directions of practice on the device used last: the game's default, which is always there, unless the
+    // player's own controls have taken all of it, and then what the player has next to it (D-019).
     VisualElement[] DirGlyphs()
     {
         int set = scheme == 0 ? 0 : 1;
-        var paths = new[] { Act.Up, Act.Left, Act.Down, Act.Right }.Select(a => controls.Path(a, set)).ToList();
-        if (set == 1 && string.Join(" ", paths) == "<Gamepad>/dpad/up <Gamepad>/dpad/left <Gamepad>/dpad/down <Gamepad>/dpad/right")
-            return new VisualElement[] { new Shape('+', 32) };
-        if (set == 0 && paths.All(p => p.StartsWith("<Keyboard>") && KeyName(p).Length == 1))
-            return new[] { Cap(string.Concat(paths.Select(KeyName)), 32, Color.white) };
+        var order = new[] { 0, 2, 1, 3 }; // up, left, down, right: the way W, A, S and D are said
+        var glyphs = new List<VisualElement>();
+        if (!Controls.Fixed.All(f => controls.Taken(f[set]))) glyphs.AddRange(DirGlyphs(order.Select(i => Controls.Fixed[i][set]).ToList()));
+        glyphs.AddRange(DirGlyphs(order.Select(i => controls.Path(Act.Up + i, set)).ToList()));
+        return glyphs.ToArray();
+    }
+
+    // four controls as one glyph where they belong together (four letter keys, the arrow keys, the D-pad, a stick), else each on its own
+    VisualElement[] DirGlyphs(List<string> paths)
+    {
+        string all = string.Join(" ", paths.Select(p => p.Substring(p.IndexOf('/') + 1)));
+        if (all == "dpad/up dpad/left dpad/down dpad/right") return new[] { Glyph("<Gamepad>/dpad", 32) };
+        if (all == "leftStick/up leftStick/left leftStick/down leftStick/right") return new[] { Glyph("<Gamepad>/leftStick", 32) };
+        if (all == "rightStick/up rightStick/left rightStick/down rightStick/right") return new[] { Glyph("<Gamepad>/rightStick", 32) };
+        if (all == "upArrow leftArrow downArrow rightArrow")
+        {
+            var arrows = Cap("", 32);
+            arrows.style.paddingLeft = arrows.style.paddingRight = 4;
+            foreach (char dir in "ULDR") arrows.Add(new Arrow(dir, 14, 1) { color = Color.white });
+            return new[] { arrows };
+        }
+        if (paths.All(p => p.StartsWith("<Keyboard>") && KeyName(p).Length == 1))
+            return new[] { Cap(string.Concat(paths.Select(KeyName)), 32) };
         return paths.Select(p => Glyph(p, 32)).ToArray();
     }
 
@@ -1239,8 +1513,11 @@ public partial class Trainer : MonoBehaviour
         foreach (var item in items) row.Add(item);
     }
 
+    // the input type of the Stratagem menu control on whatever the player touched last
+    bool MenuOnPress => controls.MenuType(scheme == 0 ? 0 : 1) == Controls.Press;
+
     void RefreshPlayHints() =>
-        Fill(playHints, Hint("Hold", Act.Menu), Hint("Input", DirGlyphs()), Hint("Throw", Act.Throw), Hint("Back", Act.Back));
+        Fill(playHints, Hint(MenuOnPress ? "Press" : "Hold", Act.Menu), Hint("Input", DirGlyphs()), Hint("Throw", Act.Throw), Hint("Back", Act.Leave));
 
     void SetPrompt(int state) // 0 nothing, 1 open the menu, 2 throw
     {
@@ -1248,7 +1525,7 @@ public partial class Trainer : MonoBehaviour
         promptState = state;
         promptRow.Clear();
         if (state == 0) return;
-        promptRow.Add(Text(state == 1 ? "PRESS AND HOLD" : "THROW!", 32, Accent));
+        promptRow.Add(Text(state == 2 ? "THROW!" : MenuOnPress ? "PRESS" : "PRESS AND HOLD", 32, Accent));
         var glyph = Glyph(state == 1 ? Act.Menu : Act.Throw, 46);
         glyph.style.marginLeft = 14;
         promptRow.Add(glyph);
@@ -1257,7 +1534,8 @@ public partial class Trainer : MonoBehaviour
     // --------------------------------------------------------------- input
 
     // Practice and the menu's own buttons go through Controls. What follows is only for moving around the menu and the
-    // dialogs, which takes WASD, the arrow keys and the D-pad whatever the player bound for practice.
+    // dialogs, which takes WASD, the arrow keys, the D-pad and the left stick whatever the player set for practice
+    // (D-008, D-014).
 
     static bool DirState(int i, bool held) // 0 U, 1 D, 2 L, 3 R; any keyboard or gamepad
     {
@@ -1282,8 +1560,9 @@ public partial class Trainer : MonoBehaviour
     char Nav()
     {
         char d = Dir();
+        if (d == 0) d = controls.StickPushed; // the left stick went to a direction: that is a press of it
         if (d != 0) { heldDir = d; nextRepeat = Time.unscaledTime + .35f; }
-        else if (heldDir != 0 && DirState("UDLR".IndexOf(heldDir), true))
+        else if (heldDir != 0 && (DirState("UDLR".IndexOf(heldDir), true) || controls.Stick == heldDir))
         {
             if (Time.unscaledTime >= nextRepeat) { d = heldDir; nextRepeat = Time.unscaledTime + .07f; }
         }

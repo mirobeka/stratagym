@@ -13,9 +13,10 @@ Helldivers and Helldivers 2 are trademarks or registered trademarks of Sony Inte
 Entertainment LLC; the game is developed by Arrowhead Game Studios. The stratagem names and the
 designs of the stratagem icons belong to them.
 
-No file from the game is in this repository or in a build made from it. The game's sounds and
-controller haptic presets are read from the player's own installed copy when the player runs
-"Import game sounds", and are written to the `Sounds` folder next to the app on that computer.
+No file from the game is in this repository or in a build made from it. The game's sounds,
+music and controller haptic presets are read from the player's own installed copy when the
+player runs "Import game sounds", and are written to the `Sounds` folder next to the app on
+that computer.
 Those files must not be redistributed.
 
 If you hold rights in anything here and want it changed or removed, open an issue in this
@@ -36,12 +37,51 @@ repository.
   The icons are redrawings of the game's stratagem icons, whose designs belong to the owners of
   Helldivers 2 (see above).
 
+## Controller button pictures
+
+- **Files:** `Assets/Resources/Glyphs/*.png` (58 files): the pictures of the buttons, triggers,
+  sticks, D-pad and touchpad of Xbox and PlayStation controllers that the app shows in its hints
+  and in Settings.
+- **Source:** [Input Prompts](https://kenney.nl/assets/input-prompts) by Kenney
+  (<https://www.kenney.nl>), version 1.5a, from the archive `kenney_input-prompts_1.5.zip`.
+  SHA-256 of the archive: `ac2fcf599080b0f3ba2d174c9474db6df1a0e96ff0662580e2da79a122ab78a1`.
+  The files are 128 x 128 px PNGs from its folders `Xbox Series/Double` and
+  `PlayStation Series/Double`, unchanged and under their own names.
+- **License:** Creative Commons Zero (CC0 1.0,
+  <http://creativecommons.org/publicdomain/zero/1.0/>), as the `License.txt` of the archive
+  says. Credit is not required; Kenney is credited here, in the README and in the app's
+  Settings > About all the same.
+- **Trademarks:** the license covers the drawings, not the names and symbols they show.
+  PlayStation, DualSense, DualShock and the PlayStation button symbols are trademarks of Sony
+  Interactive Entertainment; Xbox is a trademark of the Microsoft group of companies. The
+  pictures are used only to say which button to press. Stratagym is not affiliated with or
+  endorsed by either company.
+
+To add a picture, copy its `Double` PNG from the same version of the pack; for a newer version
+of the pack, update the version and the hash above.
+
+## Sound effects
+
+- **Files:** `Assets/Resources/Sfx/*.wav`, the sounds the app plays while the game's own are
+  not imported.
+- **Source:** generated for Stratagym with the sound effects generator of ElevenLabs
+  (<https://elevenlabs.io>) in December 2026, and kept as generated: the app trims and levels
+  them when it loads them. Two are not generated: `complete1.wav` is put together from
+  `input.wav`, and `throw1.wav` is filtered noise, made for the project without ElevenLabs.
+- **Terms:** the ElevenLabs Terms of Service and the ElevenCreative Terms (Exhibit 4, Sound
+  Effects), both last updated on 9 October 2026. The sounds are here as a part of Stratagym
+  and are not under the project's MIT license. Those terms allow generated sound effects to be
+  used combined with other material, as in the app, and do not allow distributing them on a
+  standalone basis, as isolated audio files or samples, or as part of a collection of sounds.
+  Do not take them out of this repository or out of a build to pass them on or to use them in
+  something else.
+
 ## filediver
 
 - **Files:** `Assets/StreamingAssets/filediver/filediver.exe` and `LICENSE.txt` beside it. Unity
   copies both into every build, under `Stratagym_Data/StreamingAssets/filediver/`.
 - **What it is:** an unofficial Helldivers 2 asset extractor. Stratagym runs it to read sounds
-  from the player's own install.
+  and music from the player's own install.
 - **Source:** [xypwn/filediver](https://github.com/xypwn/filediver), release
   [v0.7.74](https://github.com/xypwn/filediver/releases/tag/v0.7.74), `filediver.exe` from
   `filediver-cli-windows.zip`, unmodified.
