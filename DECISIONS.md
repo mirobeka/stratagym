@@ -325,7 +325,7 @@ of the way back (`StickDir` in `Assets/Scripts/Trainer.cs`), then repeats like a
 right stick does nothing.
 
 ### D-015: Full screen is a borderless window, switched with F11 or in Settings
-**Date:** 2026-12-10 · **Status:** active
+**Date:** 2026-12-10 · **Status:** active; changed by D-025: there is full screen only while the app does not stay in the tray, and by default it does
 
 **Decision:** Full screen is Unity's `FullScreenWindow`: a window without a border over the
 whole display, at the display's own resolution. F11 switches it anywhere in the app, and so
@@ -479,6 +479,51 @@ field of the loadout's line in `PlayerPrefs` ("loadouts") and is kept as soon as
 also when the dialog is then cancelled. "Again" in the summary starts a mission of the same
 length without asking. That the length is kept per loadout, the list of lengths and the exact
 count are the agent's choices, not Miro's words.
+
+### D-025: Stratagym stays in the tray, and Ctrl + Alt + the code of Reinforce brings it up
+**Date:** 2026-12-11 · **Status:** active
+
+**Decision:** By default the app stays in the notification area of the taskbar: closing its
+window hides it, its icon there shows it again and has Quit, and a second start shows the copy
+that is already running. An app that stays in the tray is always a window. A shortcut shows the
+window from anywhere and hides it again: Ctrl and Alt held and the code of Reinforce, on W, A,
+S, D or the arrow keys. Settings > Display switches the tray and the shortcut off and has "Start
+with Windows", off by default, which starts the app hidden.
+**Why:** Miro wants the app at hand while Helldivers 2 runs: waiting for something, a player
+brings it up, practises a little, sends it away and plays on. He asked for the tray as the
+default, for a window instead of full screen there, and for "Ctrl + the code of Reinforce".
+That alone is what calls in Reinforce in the game with its default controls, and the app would
+have come up over every call for reinforcements: Miro chose the same with Alt added.
+**Rejected alternatives:** All five arrows as hot keys of Windows: a hot key is taken away from
+every other program, and Ctrl + Alt is AltGr, which types letters on many layouts. A low-level
+keyboard hook: it sits in the way of every key press of the PC, the game's too. Raw input: it
+goes to one window of a process, and Unity has it. Unity running in the background to listen:
+it would draw all the time. A plain hot key such as Ctrl + Alt + S: offered, Miro took the code.
+A shortcut on a controller: the call-in button with the code on the D-pad is the game's input.
+**Consequences:** `Assets/Scripts/Tray.cs` is a thread of its own with a window that is never
+shown. It only looks at the first four arrows (`GetAsyncKeyState`, and only while Ctrl and Alt
+are down); the fifth is a hot key for as long as the four before it stand, because the message
+of a hot key is what lets a program in the background come to the front. No key is kept from the
+game by the four that are looked at. While it is hidden the app stands still, because Run In
+Background stays off: it gives up the controller and the music. Measured on Miro's PC: 1 to 3 %
+of one processor core, nearly all of it the thread with which Windows reads a connected
+controller, a working set of a few MB, and 0.9 to 1.1 GB still committed. This changes D-015:
+with the tray on, F11 and the switch in Settings refuse, and an app that was left in full screen
+becomes a window. A start by Windows (`-tray`) never shows the window: Unity shows and activates
+its window whatever it is told, so from `SubsystemRegistration`, before that happens, the
+window's messages go through `Tray.StartHidden`, which takes the showing out and gives the
+keyboard back; the app goes to the tray once its menu is drawn. Unity cannot change the screen
+mode of a hidden window (it shows the window and stops answering): an app left in full screen
+starts in front of the player once, and the mode is changed only while the window has the focus.
+"Start with Windows" is a value "Stratagym" under the `Run` key of the user, the only thing the
+app writes outside its own key and folder. `tools/tray-check.ps1` drives a build through the
+tray from outside; the app's own checks (CLAUDE.md) have no tray and do not look for another
+copy. Not tried: the shortcut with the game in front, where its anti-cheat may keep the keys
+from other programs and where the game does with Ctrl, Alt and the arrows what its own controls
+say, and with a game run as administrator, where Windows keeps the keys back. That the shortcut
+also hides the window, that the stratagem of a mission starts over when the window is back, the
+note shown once at the first closing, "Start with Windows" and the one copy are the agent's
+choices, not Miro's words.
 
 ---
 

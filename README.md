@@ -28,9 +28,44 @@ affiliated with or endorsed by Arrowhead Game Studios or Sony Interactive Entert
   goes in on W, A, S, D or the arrow keys, on the D-pad or the left stick, all at the same
   time. The call-in menu and the throw start on the game's own defaults; Settings changes them,
   separately for the keyboard and mouse and for a controller.
-- **Sounds, music and haptics from your own copy of the game.** See the next section.
-- **Window or full screen.** F11 switches between the two, and so does **Settings > Display**.
-  The app starts the way it was left.
+- **Sounds, music and haptics from your own copy of the game.** See the section after the next.
+- **Always at hand.** Stratagym stays in the tray, next to the clock, when you close its
+  window, and a shortcut brings it up from anywhere, also from inside the game: hold Ctrl and
+  Alt and enter the code of Reinforce. See the next section.
+- **Window or full screen.** An app that stays in the tray is always a window. With the tray
+  switched off, F11 switches between a window and full screen, and so does
+  **Settings > Display**; the app then starts the way it was left.
+
+## In the tray, with a shortcut
+
+Stratagym is made to be there while you play: waiting for a drop, for extraction or for your
+squad, you bring it up, call in a few stratagems and send it away again.
+
+- **Closing the window hides it.** The app keeps running as an icon in the tray (the
+  notification area of the taskbar; Windows may put a new icon behind the small arrow there).
+  Click the icon to bring the window back. Right-click it for **Quit**; **Settings > Display**
+  has a Quit button as well. Starting Stratagym again while it is in the tray shows the copy
+  that is already running.
+- **The shortcut.** Hold **Ctrl** and **Alt** and enter the code of Reinforce, up, down, right,
+  left, up, on W, A, S, D or on the arrow keys. The window comes up over whatever is in front,
+  and the same again hides it and gives the game its focus back. Plain Ctrl with that code is
+  what calls in Reinforce in the game with its default controls, hence the Alt.
+- **While it is hidden the app stands still.** It draws nothing, plays nothing, lets go of the
+  controller and of the game's music it had loaded. A mission you were in is still there when
+  you come back; the stratagem you were at starts over.
+- **What the shortcut listens to.** While it is on, the app asks Windows whether Ctrl and Alt
+  are down, and while they are, whether an arrow key or W, A, S or D is pressed. It keeps
+  nothing of that but how far along the code is, and it never sends a key to another program.
+  The code is in `Assets/Scripts/Tray.cs`.
+- **Settings > Display** switches the tray and the shortcut on and off, and has **Start with
+  Windows**, which is off to begin with: the app then starts hidden in the tray when you sign in.
+
+Limits: a controller has no shortcut, since the call-in menu button with the code on the D-pad
+is the game's own input. The keys of the shortcut are not taken away from the game: in a
+mission it gets Ctrl, Alt and the arrows as well and does with them what its controls say, so
+your Helldiver may open the call-in menu or dive while you enter the shortcut. If the game runs
+as administrator, Windows does not let an ordinary program see the keys pressed in it, and the
+shortcut is not heard there.
 
 ## Game sounds, music and haptics
 
@@ -79,7 +114,7 @@ Begin first asks for the length of the mission. Left and right change it; Enter,
 Options / the touchpad on a controller, starts the mission, and Esc or B / Circle goes back.
 
 The mouse works too: click a stratagem, a loadout or a hint. F11 switches between a window and
-full screen at any time.
+full screen at any time, unless Stratagym stays in the tray.
 
 Practice, with the defaults, which are the game's:
 

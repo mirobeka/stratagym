@@ -557,21 +557,70 @@ public partial class Trainer
     }
 
     // A row with the name of a setting and what it is set to; choosing the row changes it.
-    VisualElement Setting(Dialog d, string name, string value, System.Action change)
+    // there: false for a setting that does nothing as things are. It is drawn faint, and choosing it is refused.
+    VisualElement Setting(Dialog d, string name, string value, System.Action change, bool there = true) =>
+        Setting(d, Para(name, 22, Color.white), value, change, there);
+
+    VisualElement Setting(Dialog d, VisualElement name, string value, System.Action change, bool there = true)
     {
         var row = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center, justifyContent = Justify.SpaceBetween, height = 50, marginTop = 6, paddingLeft = 16, paddingRight = 12 } };
-        row.Add(Para(name, 22, Color.white));
-        row.Add(Para(value, 22, Accent));
-        return Item(d, row, () => { change(); BuildSettings(); });
+        if (!there) name.style.opacity = .4f;
+        row.Add(name);
+        row.Add(Para(value, 22, there ? Accent : Dim));
+        return Item(d, row, () =>
+        {
+            if (there) change();
+            else Refused();
+            BuildSettings();
+        });
     }
 
+    // the arrows of a code on one key cap
+    static VisualElement CodeCap(string code, int size)
+    {
+        var cap = Cap("", size);
+        cap.style.paddingLeft = cap.style.paddingRight = 4;
+        foreach (char dir in code) cap.Add(new Arrow(dir, (int)(size * .45f), 1) { color = Color.white });
+        return cap;
+    }
+
+    // How the app shows itself: in the tray with its shortcut (D-025, a build for Windows only), or in full screen,
+    // which is for an app that does not stay in the tray.
     void DisplayTab(Dialog d, VisualElement page)
     {
+        void Note(VisualElement note, int gap = 4)
+        {
+            note.style.marginTop = gap;
+            page.Add(note);
+        }
+        if (Tray.Supported)
+        {
+            page.Add(Setting(d, "Stay in the tray", tray ? "On" : "Off", () => SetTray(!tray)));
+            page.Add(Setting(d, Line(22, Color.white, "Shortcut", Cap("Ctrl", 30), Cap("Alt", 30), CodeCap(Tray.Code, 30)),
+                tray && trayShortcut ? "On" : "Off", () => SetTrayShortcut(!trayShortcut), tray));
+            page.Add(Setting(d, "Start with Windows", tray && Tray.StartsWithWindows ? "On" : "Off", () => Tray.StartsWithWindows = !Tray.StartsWithWindows, tray));
+        }
         // the mode changes a frame after it was asked for: UpdateFullScreen draws the tab again then
-        page.Add(Setting(d, "Full screen", FullScreen ? "On" : "Off", () => SetFullScreen(!FullScreen)));
-        var note = Para("F11 switches full screen at any time. Stratagym starts the way it was left.", 18, Dim);
-        note.style.marginTop = 16;
-        page.Add(note);
+        page.Add(Setting(d, "Full screen", FullScreen ? "On" : "Off", () => SetFullScreen(!FullScreen), !tray));
+        if (!tray)
+        {
+            Note(Para("F11 switches full screen at any time. Stratagym starts the way it was left.", 18, Dim), 16);
+            if (Tray.Supported) Note(Para("In the tray Stratagym keeps running when its window is closed, and a shortcut brings it up from anywhere.", 18, Dim));
+            return;
+        }
+        Note(Para("Closing the window leaves Stratagym in the tray, next to the clock. Click its icon to bring the window back, " +
+            "right-click it to quit.", 18, Dim), 16);
+        Note(Para("The shortcut works from anywhere, also from inside Helldivers 2: hold Ctrl and Alt and enter the code of Reinforce " +
+            "on W, A, S, D or the arrow keys. The same again hides Stratagym.", 18, Dim));
+        Note(Para("Full screen is for when Stratagym does not stay in the tray: here it is always a window.", 18, Dim));
+        var quit = Button(d, "Quit Stratagym", () =>
+        {
+            leaving = true;
+            Application.Quit();
+        });
+        quit.style.alignSelf = Align.FlexStart;
+        quit.style.marginTop = 16;
+        page.Add(quit);
     }
 
     // Where the game is, and the import of its sounds.
@@ -710,13 +759,17 @@ public partial class Trainer
     // `-shots <folder>` is the check of the interface, for someone who cannot see or press: it saves a picture of every
     // screen and dialog to the folder, the menu at several window sizes, then goes through Settings, rebinding and a few
     // call-ins with key, button and stick presses fed to the Input System as if they came from the devices. What does not react
-    // or is not laid out as it should is logged as an error starting with "Shots:". The player's own controls and full
-    // screen, if the app was in it, are put back at the end. What the check leaves changed is what is saved about the
-    // window: its size and that it is not maximized any more, and the window to come back to from full screen.
+    // or is not laid out as it should is logged as an error starting with "Shots:". The player's own controls, the
+    // settings of the tray and full screen, if the app was in it, are put back at the end. What the check leaves changed
+    // is what is saved about the window: its size and that it is not maximized any more, and the window to come back
+    // to from full screen. The tray itself the check cannot try: it has no icon there (Trainer.checkRun), only the
+    // setting, which it starts with switched off so that full screen can be gone through.
     System.Collections.IEnumerator Shots(string dir)
     {
         Application.runInBackground = true; // the window does not need the focus...
         InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; // ...and neither do the presses
+        int savedTray = PlayerPrefs.GetInt("tray", 1), savedShortcut = PlayerPrefs.GetInt("trayShortcut", 1);
+        tray = false;
         Directory.CreateDirectory(dir);
         int count = 0;
         System.Collections.IEnumerator Shot(string name)
@@ -874,6 +927,14 @@ public partial class Trainer
         RefreshMenu();
         OpenSettings(TabDisplay);
         yield return SettingsShot("display");
+        if (Tray.Supported) // the tab while the app stays in the tray
+        {
+            tray = true;
+            BuildSettings();
+            yield return SettingsShot("display-tray");
+            tray = false;
+            BuildSettings();
+        }
         OpenSettings(TabSounds);
         yield return SettingsShot("sounds");
         typedPath = @"D:\Games\Somewhere else";
@@ -976,6 +1037,34 @@ public partial class Trainer
             "Reset to defaults to put the keys and the input type back");
         yield return Tap(Key.D);
         Expect(settingsTab == TabDisplay, "D to go to the Display tab");
+
+        // The tray (D-025): with the setting on the app is a window. F11 and the Full screen switch are refused, the
+        // row of the shortcut can be chosen, and switching the setting off gives full screen back.
+        int fullRow = 0; // where the Full screen switch is on the tab
+        if (Tray.Supported)
+        {
+            fullRow = 3;
+            yield return Tap(Key.Space);
+            Expect(tray, "Space on Stay in the tray to switch it on");
+            yield return Tap(Key.F11);
+            for (int i = 0; i < 30; i++) yield return null;
+            Expect(!FullScreen, "F11 to be refused while the app stays in the tray");
+            bool listened = trayShortcut;
+            yield return Tap(Key.S);
+            yield return Tap(Key.Space);
+            Expect(trayShortcut != listened, "Space on Shortcut to switch the shortcut " + (listened ? "off" : "on"));
+            yield return Tap(Key.Space);
+            Expect(trayShortcut == listened, "Space on Shortcut again to put it back");
+            yield return Shot("pressed-tray-on");
+            for (int i = 0; i < 2; i++) yield return Tap(Key.S);
+            yield return Tap(Key.Space);
+            for (int i = 0; i < 30; i++) yield return null;
+            Expect(!FullScreen, "the Full screen switch to be refused while the app stays in the tray");
+            for (int i = 0; i < fullRow; i++) yield return Tap(Key.W);
+            yield return Tap(Key.Space);
+            Expect(!tray, "Space on Stay in the tray again to switch it off");
+            for (int i = 0; i < fullRow; i++) yield return Tap(Key.S);
+        }
 
         // full screen with F11 and back with the switch of that tab, to a window as large as before
         int wide = Screen.width, high = Screen.height;
@@ -1224,9 +1313,14 @@ public partial class Trainer
         controls.SetMenuType(0, types[0]);
         controls.SetMenuType(1, types[1]);
         PlayerPrefs.SetString("binds", binds);
+        PlayerPrefs.SetInt("tray", savedTray);
+        PlayerPrefs.SetInt("trayShortcut", savedShortcut);
         PlayerPrefs.Save();
+        trayShortcut = savedShortcut == 1;
+        wasFull &= savedTray != 1 || !Tray.Supported; // an app that stays in the tray is a window
         SetFullScreen(wasFull);
         for (int i = 0; i < 120 && FullScreen != wasFull; i++) yield return null;
+        tray = Tray.Supported && savedTray == 1;
         Debug.Log("Shots: done");
         Application.Quit();
     }

@@ -147,6 +147,15 @@ public class Haptics : IDisposable
 
     public void Dispose() => Close();
 
+    // Lets go of the pad, e.g. while the app is in the tray and the pad is the game's: a rumble motor stops, the
+    // DualSense's sound device is closed. The next Update takes the pad again.
+    public void Release()
+    {
+        Close();
+        pad = null;
+        retryAt = 0;
+    }
+
     // The next n samples of everything that is playing.
     void Mix(float[] buffer, int n)
     {

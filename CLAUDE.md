@@ -111,17 +111,35 @@ All code, comments, docs and commit messages are in English.
   resolution. Unity keeps the mode from one start to the next by itself; the app keeps only the
   window to come back to, its size or that it was maximized. The size of the display is
   `Screen.mainWindowDisplayInfo`: `Screen.currentResolution` is the size of the window while
-  the window is maximized (D-015).
+  the window is maximized (D-015). There is full screen only while the app does not stay in the
+  tray.
+- **Tray** (D-025, `Tray.cs`): by default the app stays in the notification area of the
+  taskbar. Closing the window hides it (`Application.wantsToQuit`), the icon shows it and has
+  Quit, and a second start shows the copy that runs and ends (`Trainer.Early`). A shortcut
+  shows and hides the window from anywhere: Ctrl and Alt held and the code of Reinforce on W,
+  A, S, D or the arrow keys. `Tray.cs` is a thread with a window of its own that is never
+  shown; it only looks at the first four arrows and makes the fifth a hot key, whose message
+  is what lets the app come to the front. While the window is hidden Unity stands still: Run
+  In Background is off and stays off. `ToTray` puts away what must not go on (sounds, haptics,
+  the recordings of the music), `FromTray` brings it back. In the tray's keeping the app is
+  always a window, and the screen mode is changed only while the window has the focus: Unity
+  cannot change the mode of a hidden window, it shows the window and stops answering. `-tray`
+  on the command line is a start by Windows ("Start with Windows" in Settings, the `Run` key
+  of the user): `Tray.StartHidden` keeps Unity from showing the window, from
+  `SubsystemRegistration` on, which is before Unity shows it, and the app goes to the tray
+  once its menu is drawn. An app that was left in full screen starts in front of the player.
 - **Settings** (loadouts, each with the length of a mission if the player chose one, active
   loadout, changed controls and the input type of the Stratagem
-  menu, whether the music plays, the window to come back to from full screen, the
+  menu, whether the music plays, the window to come back to from full screen, whether the app
+  stays in the tray, whether its shortcut is on and whether the player was told where the app
+  went, the
   game's folder if the player gave one, whether the first-start question about sounds was
   answered) are in `PlayerPrefs`,
   on Windows the registry key `HKCU\Software\FonoLabs\Stratagym`. Renaming the company or the
   product in Project Settings moves that key and loses the player's loadouts. A test run of a
   build uses the same key as Miro's own copy.
 - **Windows only:** filediver.exe, winmm, the hook in `FileDrop.cs` that takes a folder dropped
-  on the window, and a `SetTimer` heartbeat in `Trainer.Start` that stops Windows from flagging
+  on the window, the tray (`Tray.cs`), and a `SetTimer` heartbeat in `Trainer.Start` that stops Windows from flagging
   the window as hung while only a controller is used.
 
 ## Build and verify
@@ -176,13 +194,26 @@ There are no automated tests; a change is checked by compiling, building and the
   window has to be visible (a hidden one renders black) but needs no focus; real key presses
   and mouse moves on it during the run can spoil the check. Add a step to `Shots`
   (`Trainer.Dialogs.cs`) for a new screen, dialog or control.
+- **Tray check:** `pwsh tools\tray-check.ps1 -Exe <build>\Stratagym.exe` drives a build through
+  the tray from outside (about 1 min): the icon, closing the window, the shortcut pressed for
+  real into a Notepad of its own, a second start, a click on the icon, Quit. With
+  `-Steps hiddenstart,quit [-Busy]` it checks a start with `-tray` (about 30 s). Every line it
+  prints must begin with "OK". `-selftest`, `-shots`, `-import` and `-ownsounds` have no tray
+  and do not look for another copy of the app, so they do not check it. Any other start of a
+  build does look: while Miro's own copy is in the tray it only shows that copy and ends, and
+  the check refuses to run. A run starts from what Miro's copy saved, also its screen mode:
+  check a hidden start both as a window and left in full screen (`Screenmanager Fullscreen
+  mode` 1 in the key), where the app must come up in front and become a window. The check
+  cannot press the shortcut into the game, and Windows gave the focus in every run so far: the
+  window that stays on top until it has the focus (`Tray.Raise`) was not seen at work.
 - **The app's own sounds** are not heard on a PC where the game's are imported. `-ownsounds`,
   alone or with `-selftest` or `-shots`, leaves the game's sounds and music out for that run and
   logs how each file was fitted ("Own sound select1: 486 ms, starts at 45 ms, 277 ms kept,
   gain -16.6 dB, peak then -21.2 dB").
 - A run of a build writes Unity's window size into the shared registry key: export the key
   before a run with `-screen-width`/`-screen-height` and import it afterwards. The same goes
-  for `-shots`, which resizes the window and saves the window to come back to from full screen.
+  for `-shots`, which resizes the window and saves the window to come back to from full screen,
+  and for the tray check, which takes the app out of full screen and sets the values of the tray.
   `reg import` only adds and changes values: delete the key first, or what the run added stays.
 - A test instance pops up over Miro's work: say so first and keep such runs few.
 - Sound and haptics cannot be judged by the agent. Say what was measured and what Miro has to

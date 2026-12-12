@@ -120,6 +120,13 @@ public partial class Trainer : MonoBehaviour
     Gamepad pad; // the pad used last, null while the keyboard is: haptics go there
     int humId; // goes up whenever the hum starts or stops, so a fade still running leaves the next hum alone
     bool wasFullScreen;
+    float windowAskedAt; // when the app was last sent back from full screen to a window, see UpdateFullScreen
+    // The app stays in the tray (D-025). tray: the player's setting, which full screen follows. checkRun: a check of
+    // a build, which has no icon there whatever the setting says: it must not meet the player's own copy of the app.
+    // inTray: the window is hidden. leaving: the player chose Quit, so closing the window is not hiding it.
+    bool tray, trayShortcut, checkRun, inTray, leaving;
+    float quietUntil; // no input before this time: the keys of the shortcut are still down when the window comes up
+    static bool startHidden; // started by Windows (Tray.HiddenArg): straight to the tray, see HideAfterStart
     int windowWidth, windowHeight; // the window while the app is not in full screen, to come back to: its size...
     bool windowMaximized;          // ...and whether it is maximized
     Strat cursor;
@@ -134,6 +141,33 @@ public partial class Trainer : MonoBehaviour
     int done, presses, errors, streak, bestStreak;
     int goal; // the call-ins of this mission
     string typed = ""; // arrows entered since the call-in menu was opened
+
+    // the checks of a build, see CLAUDE.md
+    static bool CheckRun(string[] args) => args.Contains("-selftest") || args.Contains("-shots") || args.Contains("-import") || args.Contains("-ownsounds");
+
+    // The first of the app's code that Unity runs: its window exists by then and is not shown yet. There is one
+    // Stratagym: started again while it is in the tray, the app asks the copy there to show itself and ends. Started
+    // by Windows, its window is never shown: it goes straight to the tray (Tray.StartHidden).
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Early()
+    {
+        var args = System.Environment.GetCommandLineArgs();
+        if (!Tray.Supported || CheckRun(args) || PlayerPrefs.GetInt("tray", 1) != 1) return;
+        bool quietly = args.Contains(Tray.HiddenArg);
+        if (Tray.ShowOther(quietly))
+        {
+            System.Diagnostics.Process.GetCurrentProcess().Kill(); // nothing was started yet that would have to be ended
+            return;
+        }
+        if (!quietly) return;
+        // An app that was left in full screen, by a version without the tray, starts in front of the player this
+        // once and becomes a window there (UpdateFullScreen): Unity cannot take a hidden window out of full screen.
+        // The mode is Unity's own setting: 0 and 1 are its two kinds of full screen.
+        if (PlayerPrefs.GetInt("Screenmanager Fullscreen mode", 3) <= 1) return;
+        startHidden = true;
+        Application.runInBackground = true; // a hidden window has no focus, and the app has to get through its start without it
+        Tray.StartHidden();
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()
@@ -168,7 +202,8 @@ public partial class Trainer : MonoBehaviour
         hum = new[] { gameObject.AddComponent<AudioSource>(), gameObject.AddComponent<AudioSource>() };
         foreach (var h in hum) h.loop = true;
         voices = Enumerable.Range(0, 8).Select(_ => gameObject.AddComponent<AudioSource>()).ToArray();
-        ownOnly = System.Environment.GetCommandLineArgs().Contains("-ownsounds");
+        var args = System.Environment.GetCommandLineArgs();
+        ownOnly = args.Contains("-ownsounds");
         LoadOwnSounds();
         soundDir = Path.Combine(Path.GetDirectoryName(Application.dataPath), "Sounds");
         haptics = new Haptics(soundDir);
@@ -177,6 +212,15 @@ public partial class Trainer : MonoBehaviour
         wasFullScreen = FullScreen;
         controls = new Controls();
         FileDrop.Start();
+        checkRun = CheckRun(args);
+        tray = Tray.Supported && PlayerPrefs.GetInt("tray", 1) == 1;
+        trayShortcut = PlayerPrefs.GetInt("trayShortcut", 1) == 1;
+        Application.wantsToQuit += WantsToQuit;
+        if (tray && !checkRun)
+        {
+            Tray.Start(trayShortcut);
+            Tray.MendStart();
+        }
         findTask = Task.Run(FindGame);
         foreach (var line in Resources.Load<TextAsset>("stratagems").text.Split('\n'))
         {
@@ -296,7 +340,6 @@ public partial class Trainer : MonoBehaviour
 
         // checks of a build, see CLAUDE.md: `-import` runs the game sound import, `-selftest` jumps into practice, arms one
         // stratagem and throws it a moment later, `-shots <folder>` saves a picture of every screen and dialog
-        var args = System.Environment.GetCommandLineArgs();
         int shots = System.Array.IndexOf(args, "-shots");
         if (shots >= 0 && shots + 1 < args.Length) StartCoroutine(Shots(args[shots + 1]));
         else if (!args.Contains("-selftest") && !args.Contains("-import")) AskAboutSounds();
@@ -314,10 +357,32 @@ public partial class Trainer : MonoBehaviour
                 root.schedule.Execute(Throw).StartingIn(1500);
             }).StartingIn(1000);
         }
+
+        if (startHidden) StartCoroutine(HideAfterStart());
+    }
+
+    // A hidden start goes to the tray once the menu is drawn, not before: what a window shows in the moment it comes
+    // up is the last picture drawn in it, and that would be Unity's splash screen. Until then nothing of the app
+    // runs (Update), so the music is not even read. Asked for meanwhile, the window stays.
+    System.Collections.IEnumerator HideAfterStart()
+    {
+        while (!UnityEngine.Rendering.SplashScreen.isFinished) yield return null;
+        for (int i = 0; i < 3; i++) yield return null;
+        startHidden = false;
+        if (Tray.Held) ToTray(false);
+        if (!inTray) Tray.Unhide(); // the player asked for the window, or there is no icon to come back by
+        Application.runInBackground = false; // from here on the app stands still while it is not looked at
     }
 
     void Update()
     {
+        if (startHidden) return;
+        if (Tray.TakeHideRequest()) ToTray(false);
+        if (inTray)
+        {
+            if (Tray.Hidden) return; // the app is only its icon: nothing reacts, a controller is the game's now
+            FromTray();
+        }
         controls.Update();
         // show hints for whatever the player touched last
         int s = scheme;
@@ -347,7 +412,12 @@ public partial class Trainer : MonoBehaviour
             if (!playing && importTask == null) GameDropped(dropped);
         }
 
-        if (dialogs.Count > 0) UpdateDialogs(); // a dialog keeps the screen under it from getting any input
+        // Ctrl and Alt held together are the shortcut of the tray on its way in: its arrows are not for the app, which
+        // would move its cursor with them, or count them as a code gone wrong
+        var keyboard = Keyboard.current;
+        bool shortcutHeld = Tray.Running && trayShortcut && keyboard != null && keyboard.ctrlKey.isPressed && keyboard.altKey.isPressed;
+        if (shortcutHeld || Time.unscaledTime < quietUntil) { } // quietUntil: just back from the tray
+        else if (dialogs.Count > 0) UpdateDialogs(); // a dialog keeps the screen under it from getting any input
         else if (playing) UpdatePlay();
         else UpdateMenu();
 
@@ -365,6 +435,8 @@ public partial class Trainer : MonoBehaviour
         haptics?.Dispose();
         controls?.Dispose();
         FileDrop.Stop();
+        Application.wantsToQuit -= WantsToQuit;
+        Tray.Stop();
     }
 
     void OnApplicationFocus(bool focus)
@@ -385,6 +457,7 @@ public partial class Trainer : MonoBehaviour
     void SetFullScreen(bool on)
     {
         if (on == FullScreen) return;
+        if (on && tray) return; // in the tray's keeping the app is a window (D-025)
         if (on)
         {
             var display = Screen.mainWindowDisplayInfo; // the display the window is on
@@ -399,7 +472,20 @@ public partial class Trainer : MonoBehaviour
         var keys = Keyboard.current;
         // F11, unless the player gave that key to a control of practice or is giving it to one right now
         if (keys != null && keys.f11Key.wasPressedThisFrame && !controls.Listening && !controls.Taken("<Keyboard>/f11"))
-            SetFullScreen(!FullScreen);
+        {
+            if (tray && !FullScreen) Refused();
+            else SetFullScreen(!FullScreen);
+        }
+        // In the tray's keeping and in full screen all the same: left so by a version without the tray, or by
+        // Unity's own Alt+Enter, which does not ask. Back to the window, once a second until the mode has changed.
+        // Only here and only with the focus, where the window is in front of the player: Unity cannot change the
+        // mode of a window that is hidden, and shows it trying (found on 2026-12-11 with a hidden start of an app
+        // left in full screen), and without the focus it puts the change off until it has it.
+        if (tray && FullScreen && Application.isFocused && Time.unscaledTime >= windowAskedAt)
+        {
+            windowAskedAt = Time.unscaledTime + 1;
+            SetFullScreen(false);
+        }
 
         bool full = FullScreen, maximized = Screen.fullScreenMode == FullScreenMode.MaximizedWindow;
         var display = Screen.mainWindowDisplayInfo;
@@ -421,6 +507,85 @@ public partial class Trainer : MonoBehaviour
             PlayerPrefs.Save();
         }
         if (settings != null) BuildSettings(); // its switch shows the mode
+    }
+
+    // ----------------------------------------------------------------- tray
+
+    // The app stays in the tray (D-025, Tray.cs): closing its window hides it, and so does the shortcut that brings it
+    // up. It ends when the player says Quit, in the menu of its icon or in Settings, and when Windows shuts down.
+    bool WantsToQuit()
+    {
+        if (leaving || !Tray.Running || Tray.Quitting) return true;
+        ToTray(true);
+        return false;
+    }
+
+    // Hides the window. From then on Unity stands still, because the window has no focus: so everything that must
+    // not go on is put away here. The window goes first, the rest takes a moment. A mission stays as it is.
+    // closed: the player closed the window, and is told once where the app went.
+    void ToTray(bool closed)
+    {
+        if (inTray || !Tray.Running) return;
+        inTray = true;
+        controls.CancelRebind();
+        StopSounds();
+        Hum(false);
+        haptics.Release(); // the pad is the game's now
+        Tray.Hide();
+        music.Unload(); // a quarter of a gigabyte that the game can use
+        if (closed && PlayerPrefs.GetInt("trayTold", 0) == 0)
+        {
+            PlayerPrefs.SetInt("trayTold", 1);
+            PlayerPrefs.Save();
+            Tray.Tell("Stratagym is still running", trayShortcut
+                ? "Hold Ctrl + Alt and enter Reinforce (\u2191 \u2193 \u2192 \u2190 \u2191) to bring it back, or click this icon. Right-click the icon to quit."
+                : "Click this icon to bring it back. Right-click it to quit.");
+        }
+        System.GC.Collect();
+        Tray.Rest();
+    }
+
+    // The window is back, by the shortcut, the icon or a second start of the app. The music starts over. A mission
+    // goes on with the stratagem it stood at, its clock started again and its code to be entered from the beginning.
+    void FromTray()
+    {
+        inTray = false;
+        music.Reload();
+        quietUntil = Time.unscaledTime + .3f;
+        if (!playing || victory != null) return;
+        typed = "";
+        open = armed = false;
+        shownAt = Time.unscaledTime;
+        RefreshList();
+    }
+
+    void SetTray(bool on)
+    {
+        tray = on;
+        PlayerPrefs.SetInt("tray", on ? 1 : 0);
+        PlayerPrefs.Save();
+        if (on) SetFullScreen(false);
+        if (checkRun) return;
+        if (on) Tray.Start(trayShortcut);
+        else
+        {
+            Tray.Stop();
+            Tray.StartsWithWindows = false; // a start by Windows is a hidden one, and there would be nothing to show it
+        }
+    }
+
+    void SetTrayShortcut(bool on)
+    {
+        Tray.Shortcut = trayShortcut = on;
+        PlayerPrefs.SetInt("trayShortcut", on ? 1 : 0);
+        PlayerPrefs.Save();
+    }
+
+    // what cannot be done as things are: a short red flash and the error sound
+    void Refused()
+    {
+        Flash(Bad, .1f);
+        Play("error", 3, 180);
     }
 
     // ---------------------------------------------------------------- menu

@@ -95,8 +95,19 @@ public class Music
     // the piece that is playing or about to: null while there is none, e.g. before the import
     public string Playing => playing?.name;
 
-    // Reads the recordings again, e.g. after an import.
+    // Reads the recordings again, e.g. after an import, or when the app comes back from the tray. The piece that was
+    // asked for plays from its beginning once it is read.
     public void Reload()
+    {
+        Unload();
+        foreach (var piece in Pieces)
+            if (Has(dir, piece))
+                for (int i = 0; i < piece.segments.Length; i++) toLoad.Enqueue((piece, i));
+    }
+
+    // Stops the music and gives up its recordings, at once: the app is going to the tray, where it stands still and
+    // is not to hold a quarter of a gigabyte (D-025). Reload brings them back.
+    public void Unload()
     {
         foreach (var v in voices)
         {
@@ -106,15 +117,16 @@ public class Music
         }
         toLoad.Clear();
         reading = null; // what is still being read is dropped when it arrives
+        if (loading != null)
+            foreach (var clip in loading)
+                if (clip != null) UnityEngine.Object.DestroyImmediate(clip);
         loading = null;
         playing = null;
         foreach (var piece in Pieces)
         {
             if (piece.clips != null)
-                foreach (var clip in piece.clips) UnityEngine.Object.Destroy(clip);
+                foreach (var clip in piece.clips) UnityEngine.Object.DestroyImmediate(clip);
             piece.clips = null;
-            if (Has(dir, piece))
-                for (int i = 0; i < piece.segments.Length; i++) toLoad.Enqueue((piece, i));
         }
     }
 
